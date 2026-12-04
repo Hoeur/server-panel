@@ -3,13 +3,12 @@ PASS  unauthenticated /servers is 401
 PASS  POST without X-Requested-With rejected (CSRF)
 PASS  form-encoded POST rejected
 PASS  login
-PASS  test connection (unsaved)  — 36929aa8717f Linux 7.0.14-linuxkit x86_64 sudo=ok systemd=false
+PASS  test connection (unsaved)  — a5404fec2da3 Linux 7.0.14-linuxkit x86_64 sudo=ok systemd=false
 PASS  create server
 PASS  no secrets returned
-PASS  test connection with password auth
 PASS  test connection (saved)  — fp=SHA256:ftbiy1HdOLcFcCqY85m7boAoaJGtDSOWQV+5+FTrgQs
 PASS  metrics: online
-PASS  metrics: numbers  — cpu=0.1% mem=16.7% disk=0.4% load=0 up=49521s rx=290B/s
+PASS  metrics: numbers  — cpu=0.1% mem=16.5% disk=0.4% load=0 up=50842s rx=291B/s
 PASS  metrics: history rows stored  — 2 rows
 PASS  dashboard list shows server online
 PASS  terminal echoes command
@@ -18,20 +17,20 @@ PASS  terminal rejects cross-origin WS
 PASS  SFTP list /etc  — 88 entries
 PASS  SFTP read /etc/hostname
 PASS  SFTP write new file
-PASS  SFTP overwrite creates .bak.<ts>  — /home/tester/sp-test-1796364330708.conf.bak.20261204130530
+PASS  SFTP overwrite creates .bak.<ts>  — /home/tester/sp-test-1796365651726.conf.bak.20261204132731
 PASS  SFTP read back
 PASS  backup contains old content
 PASS  upload
 PASS  download
 PASS  delete
 PASS  relative path rejected
-PASS  sudo write to root-owned /etc/nginx/nginx.conf (+backup)  — /etc/nginx/nginx.conf.bak.20261204130530
+PASS  sudo write to root-owned /etc/nginx/nginx.conf (+backup)  — /etc/nginx/nginx.conf.bak.20261204132731
 PASS  sudo read of /root/secret.txt
 PASS  logs: tail root-only /var/log/test.log via sudo
 PASS  services endpoint responds  — unavailable: systemd is not running on this server (e.g. a container or a non-systemd init). Service management is unavailable.
 PASS  service action handled gracefully w/o systemd  — systemd is not running on this server (e.g. a container or a non-systemd init). Service management is unavailable.
 PASS  invalid unit name rejected
-PASS  processes list  — 11 procs, top=sshd
+PASS  processes list  — 8 procs, top=sshd
 PASS  found test process to kill
 PASS  kill process
 PASS  kill PID 1 refused

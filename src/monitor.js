@@ -1,8 +1,8 @@
 // Agentless metrics poller: reads /proc + df over the pooled SSH connection.
-import { db, getSetting } from './db.js';
+import { db } from './db.js';
 import { listServers, getServer } from './servers.js';
 import { run } from './ssh.js';
-import { decrypt } from './crypto.js';
+import { sendTelegram, notifyTelegram } from './notify.js';
 import { POLL_INTERVAL_MS, METRICS_RETENTION_H } from './config.js';
 
 const SEP = '@@SP@@';
@@ -134,27 +134,8 @@ function evaluateAlerts(server, m, online) {
   }
 }
 
-export async function sendTelegram(text, { token, chatId } = {}) {
-  token ??= (() => { const enc = getSetting('telegram_token'); try { return enc ? decrypt(enc, 'settings') : null; } catch { return null; } })();
-  chatId ??= getSetting('telegram_chat_id');
-  if (!token || !chatId) return { ok: false, error: 'Telegram not configured' };
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
-      signal: AbortSignal.timeout(10000),
-    });
-    const j = await r.json().catch(() => ({}));
-    return j.ok ? { ok: true } : { ok: false, error: j.description || `HTTP ${r.status}` };
-  } catch (e) {
-    return { ok: false, error: String(e.message || e) };
-  }
-}
-
-function notify(text) {
-  if (getSetting('telegram_enabled') !== '1') return;
-  sendTelegram(text).catch(() => {});
-}
+export { sendTelegram };
+const notify = notifyTelegram;
 
 // ---- public API ----
 export function getStatus(id) {

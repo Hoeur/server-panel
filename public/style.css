@@ -138,3 +138,10 @@ pre.log { background: #0a0e18; border: 1px solid var(--border); border-radius: v
 .notice { background: rgba(245, 158, 11, .08); border: 1px solid rgba(245, 158, 11, .35); color: #fcd34d; padding: 12px 14px; border-radius: var(--radius); }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+/* security settings */
+.totp-setup { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin-top: 12px; }
+.totp-setup img.qr { background: #fff; padding: 8px; border-radius: 8px; width: 200px; height: 200px; }
+.totp-setup .secret { font-size: 15px; letter-spacing: 1px; background: #0a0e18; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; word-break: break-all; user-select: all; }
+pre.recovery { font-size: 15px; line-height: 1.8; min-height: 0; text-align: center; user-select: all; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 14px; }
+td.ua { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

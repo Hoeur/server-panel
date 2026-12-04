@@ -2,10 +2,24 @@ import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import { WebSocketServer } from 'ws';
-import { ROOT, HOST, PORT, TRUST_PROXY } from './config.js';
-import { initMasterKey } from './crypto.js';
+import { ROOT, HOST, PORT, TRUST_PROXY, COOKIE_SECURE, SESSION_IDLE_MS } from './config.js';
+import { initMasterKey, finishKeySetup, abortKeySetup } from './crypto.js';
 
-const keySource = initMasterKey();
+// ---- master key: load / migrate, then verify it decrypts existing data before serving anything ----
+let keyInfo;
+try {
+  keyInfo = initMasterKey();
+  const { verifyMasterKey } = await import('./keycheck.js');
+  const { total } = verifyMasterKey();
+  const removed = finishKeySetup();
+  if (keyInfo.source === 'migrated') console.log(`[key] Migrated master key to ${keyInfo.file}; verified ${total} encrypted record(s); removed ${removed}`);
+  else if (removed) console.log(`[key] Removed leftover legacy key ${removed} (identical to ${keyInfo.file})`);
+} catch (e) {
+  abortKeySetup();
+  console.error(`FATAL: ${e.message}`);
+  process.exit(78); // EX_CONFIG
+}
+const keySource = keyInfo.source === 'env' ? 'PANEL_SECRET' : `${keyInfo.source}: ${keyInfo.file}`;
 
 const { api } = await import('./api.js');
 const auth = await import('./auth.js');
@@ -24,6 +38,9 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+  if (COOKIE_SECURE) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader('Content-Security-Policy',
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   if (req.path.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
@@ -57,14 +74,40 @@ server.on('upgrade', (req, socket, head) => {
   // Cross-site WebSocket hijacking protection: Origin must match Host.
   const origin = req.headers.origin;
   if (!origin || new URL(origin).host !== req.headers.host) return reject(403, 'Forbidden');
-  const user = auth.sessionUser(auth.parseCookies(req.headers.cookie)[auth.COOKIE]);
-  if (!user) return reject(401, 'Unauthorized');
+  const sess = auth.sessionFromToken(auth.parseCookies(req.headers.cookie)[auth.COOKIE]);
+  if (!sess) return reject(401, 'Unauthorized');
   const srv = getServer(url.searchParams.get('server'));
   if (!srv) return reject(404, 'Not Found');
-  wss.handleUpgrade(req, socket, head, (ws) => handleTerminal(ws, req, user, srv, url));
+  wss.handleUpgrade(req, socket, head, (ws) => handleTerminal(ws, req, sess, srv, url));
 });
 
-async function handleTerminal(ws, req, user, srv, url) {
+// Close terminals immediately when their session is revoked, and re-check validity periodically
+// (absolute TTL + idle timeout). Terminal input counts as activity for the idle timeout.
+const terminalsBySession = new Map(); // token_hash -> Set<ws>
+const WS_CLOSE_SESSION = 4401;
+function closeForSession(ws, why) {
+  if (ws.readyState === 1 || ws.readyState === 0) {
+    try { ws.send(`\r\n\x1b[33m[ServerPanel] ${why} — terminal closed.\x1b[0m\r\n`); } catch {}
+    ws.close(WS_CLOSE_SESSION, why);
+  }
+}
+auth.sessionEvents.on('revoked', (hashes, reason) => {
+  const why = reason === 'expired' ? 'Session expired' : 'Session revoked';
+  for (const h of hashes) for (const ws of terminalsBySession.get(h) || []) closeForSession(ws, why);
+});
+setInterval(() => {
+  for (const [h, set] of terminalsBySession) {
+    if (!auth.sessionByHash(h, { touch: false })) for (const ws of set) closeForSession(ws, 'Session expired');
+  }
+}, Math.max(500, Math.min(5000, SESSION_IDLE_MS / 4))).unref();
+
+async function handleTerminal(ws, req, sess, srv, url) {
+  const user = sess.username;
+  const th = sess.token_hash;
+  if (!terminalsBySession.has(th)) terminalsBySession.set(th, new Set());
+  terminalsBySession.get(th).add(ws);
+  ws.on('close', () => { const set = terminalsBySession.get(th); set?.delete(ws); if (set && !set.size) terminalsBySession.delete(th); });
+  let lastTouch = 0;
   const cols = Math.min(500, Math.max(10, parseInt(url.searchParams.get('cols'), 10) || 80));
   const rows = Math.min(200, Math.max(5, parseInt(url.searchParams.get('rows'), 10) || 24));
   const ip = req.socket.remoteAddress;
@@ -72,6 +115,11 @@ async function handleTerminal(ws, req, user, srv, url) {
   // Queue messages that arrive while the SSH shell channel is still opening.
   const pending = [];
   const onMessage = (msg, isBinary) => {
+    const now = Date.now();
+    if (now - lastTouch > 1000) {
+      lastTouch = now;
+      if (!auth.sessionByHash(th)) return closeForSession(ws, 'Session expired'); // also refreshes last_seen
+    }
     if (!stream) return void pending.push([msg, isBinary]);
     if (isBinary) return stream.write(msg);
     let m;

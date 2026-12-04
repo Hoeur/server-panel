@@ -129,13 +129,40 @@ function renderLogin() {
     onsubmit: async (e) => {
       e.preventDefault();
       const f = new FormData(form);
-      try { await POST('/login', { username: f.get('username'), password: f.get('password') }); boot(); } catch (x) { err.textContent = x.message; }
+      err.textContent = '';
+      try {
+        const r = await POST('/login', { username: f.get('username'), password: f.get('password') });
+        if (r.twoFactor) return renderLogin2fa(r.pendingToken);
+        boot();
+      } catch (x) { err.textContent = x.message; }
     },
   },
   h('div', { class: 'field' }, h('label', {}, 'Username'), h('input', { name: 'username', required: true, autocomplete: 'username', autofocus: true })),
   h('div', { class: 'field' }, h('label', {}, 'Password'), h('input', { name: 'password', type: 'password', required: true, autocomplete: 'current-password' })),
   err, h('button', { class: 'primary', style: { width: '100%', justifyContent: 'center' } }, 'Sign in'));
   authShell('Sign in', null, form);
+}
+
+function renderLogin2fa(pendingToken) {
+  const err = h('div', { class: 'error' });
+  const code = h('input', { name: 'code', required: true, autocomplete: 'one-time-code', inputmode: 'text', autofocus: true, placeholder: '123456 or XXXX-XXXX-XXXX-XXXX', maxlength: 24 });
+  const form = h('form', {
+    onsubmit: async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      try { await POST('/login/2fa', { pendingToken, code: code.value.trim() }); boot(); } catch (x) {
+        err.textContent = x.message;
+        code.value = ''; code.focus();
+        if (/expired|sign in again|Too many/i.test(x.message)) setTimeout(renderLogin, 2500);
+      }
+    },
+  },
+  h('div', { class: 'field' }, h('label', {}, 'Authentication code'), code),
+  h('p', { class: 'muted small' }, 'Enter the 6-digit code from your authenticator app, or one of your recovery codes.'),
+  err, h('button', { class: 'primary', style: { width: '100%', justifyContent: 'center' } }, 'Verify'),
+  h('div', { style: { textAlign: 'center', marginTop: '10px' } }, h('a', { href: '#', onclick: (e) => { e.preventDefault(); renderLogin(); } }, '← Back')));
+  authShell('Two-factor authentication', null, form);
+  code.focus();
 }
 
 // ---------- shell layout ----------
@@ -406,7 +433,10 @@ function tabTerminal(s, el) {
   const dec = new TextDecoder();
   ws.onopen = () => { status.textContent = 'Connected'; term.focus(); };
   ws.onmessage = (e) => term.write(typeof e.data === 'string' ? e.data : new Uint8Array(e.data));
-  ws.onclose = () => { status.textContent = 'Disconnected'; reconnect.classList.remove('hidden'); term.write('\r\n\x1b[90m[connection closed]\x1b[0m\r\n'); };
+  ws.onclose = (e) => {
+    status.textContent = 'Disconnected'; reconnect.classList.remove('hidden'); term.write('\r\n\x1b[90m[connection closed]\x1b[0m\r\n');
+    if (e.code === 4401) { toast(`${e.reason || 'Session ended'} — please sign in again`, 'bad'); setTimeout(boot, 1500); }
+  };
   term.onData((d) => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'd', d })); });
   term.onResize(({ cols, rows }) => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'r', c: cols, r: rows })); });
   const ro = new ResizeObserver(() => { try { fit.fit(); } catch {} });
@@ -689,14 +719,113 @@ function pageAudit() {
 }
 
 // ---------- settings ----------
+function showRecoveryCodes(codes) {
+  const text = codes.join('\n');
+  const copy = h('button', { onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Copied', 'ok'); } catch { toast('Copy failed — select and copy manually', 'bad'); } } }, 'Copy');
+  const dl = h('button', { onclick: () => {
+    const a = h('a', { href: URL.createObjectURL(new Blob([`ServerPanel recovery codes (${new Date().toISOString()})\nEach code works once.\n\n${text}\n`], { type: 'text/plain' })), download: 'serverpanel-recovery-codes.txt' });
+    document.body.append(a); a.click(); a.remove();
+  } }, 'Download');
+  modal('Recovery codes', h('div', {},
+    h('p', { class: 'notice' }, 'Save these codes somewhere safe (e.g. a password manager). Each one can be used once instead of an authenticator code. They will NOT be shown again.'),
+    h('pre', { class: 'log recovery' }, text)), [copy, dl]);
+}
+
+function panel2fa(container) {
+  const render = async () => {
+    let st;
+    try { st = await GET('/2fa'); } catch (e) { container.replaceChildren(h('div', { class: 'error' }, e.message)); return; }
+    const head = h('h2', {}, 'Two-factor authentication (TOTP) ', st.enabled ? h('span', { class: 'badge ok' }, 'enabled') : h('span', { class: 'badge' }, 'disabled'));
+    if (!st.enabled) {
+      const pw = h('input', { type: 'password', autocomplete: 'current-password' });
+      const area = h('div', {});
+      const start = h('button', { class: 'primary', onclick: () => withBusy(start, async () => {
+        const r = await POST('/2fa/setup', { password: pw.value });
+        pw.value = '';
+        const code = h('input', { autocomplete: 'one-time-code', inputmode: 'numeric', maxlength: 6, placeholder: '123456' });
+        const confirm = h('button', { class: 'primary', onclick: () => withBusy(confirm, async () => {
+          const e = await POST('/2fa/enable', { code: code.value.trim() });
+          toast(`2FA enabled${e.revokedSessions ? ` — ${e.revokedSessions} other session(s) signed out` : ''}`, 'ok');
+          showRecoveryCodes(e.recoveryCodes);
+          render(); renderSessions();
+        }) }, 'Confirm & enable');
+        area.replaceChildren(h('div', { class: 'totp-setup' },
+          h('img', { src: r.qr, alt: 'TOTP QR code', class: 'qr', width: 200, height: 200 }),
+          h('div', {},
+            h('p', { class: 'small' }, '1. Scan the QR code with an authenticator app (Aegis, 2FAS, Google Authenticator, 1Password, …), or enter this secret manually:'),
+            h('div', { class: 'mono secret' }, r.secret.match(/.{1,4}/g).join(' ')),
+            h('p', { class: 'small' }, '2. Enter the 6-digit code shown by the app to confirm.'),
+            h('div', { class: 'row' }, h('div', { style: { width: '140px' } }, code), confirm))));
+        code.focus();
+      }) }, 'Enable 2FA');
+      container.replaceChildren(head,
+        h('p', { class: 'muted small' }, 'Adds a second login step with a time-based one-time code (RFC 6238). The secret is stored encrypted; 8 single-use recovery codes are generated.'),
+        h('div', { class: 'row' }, h('div', { style: { width: '260px' } }, pw), start), area);
+      pw.setAttribute('placeholder', 'Current password');
+      return;
+    }
+    const pw = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'Current password' });
+    const code = h('input', { autocomplete: 'one-time-code', placeholder: 'Code or recovery code', maxlength: 24 });
+    const disable = h('button', { class: 'danger', onclick: () => withBusy(disable, async () => {
+      if (!confirm('Disable two-factor authentication?')) return;
+      const r = await POST('/2fa/disable', { password: pw.value, code: code.value.trim() });
+      toast(`2FA disabled${r.revokedSessions ? ` — ${r.revokedSessions} other session(s) signed out` : ''}`, 'ok'); render(); renderSessions();
+    }) }, 'Disable 2FA');
+    const regen = h('button', { onclick: () => withBusy(regen, async () => {
+      const r = await POST('/2fa/recovery-codes', { password: pw.value, code: code.value.trim() });
+      pw.value = ''; code.value = ''; showRecoveryCodes(r.recoveryCodes); render();
+    }) }, 'New recovery codes');
+    container.replaceChildren(head,
+      h('p', { class: 'muted small' }, `Recovery codes remaining: ${st.recoveryCodesRemaining}. Disabling 2FA or generating new recovery codes requires your password and a current code.`),
+      h('div', { class: 'grid2' }, h('div', { class: 'field' }, pw), h('div', { class: 'field' }, code)),
+      h('div', { class: 'row' }, disable, regen));
+  };
+  render();
+}
+
+let renderSessions = () => {};
+function panelSessions(container) {
+  renderSessions = async () => {
+    let list;
+    try { list = await GET('/sessions'); } catch (e) { container.replaceChildren(h('div', { class: 'error' }, e.message)); return; }
+    const tbody = h('tbody', {}, list.map((x) => {
+      const rv = h('button', { class: 'sm danger', onclick: () => withBusy(rv, async () => {
+        const r = await api('DELETE', `/sessions/${x.id}`);
+        if (r.self) return boot();
+        toast('Session revoked', 'ok'); renderSessions();
+      }) }, x.current ? 'Sign out' : 'Revoke');
+      return h('tr', {},
+        h('td', {}, x.current ? h('span', { class: 'badge ok' }, 'this device') : ''),
+        h('td', { class: 'mono small' }, x.ip || '—'),
+        h('td', { class: 'small ua', title: x.userAgent || '' }, x.userAgent || '—'),
+        h('td', { class: 'small' }, fmtTime(x.createdAt)),
+        h('td', { class: 'small' }, fmtTime(x.lastSeen)),
+        h('td', {}, rv));
+    }));
+    const others = h('button', { class: 'danger', disabled: list.length < 2, onclick: () => withBusy(others, async () => {
+      const r = await POST('/sessions/revoke-others');
+      toast(`${r.revoked} other session(s) signed out`, 'ok'); renderSessions();
+    }) }, 'Log out all other devices');
+    container.replaceChildren(h('h2', {}, 'Active sessions'),
+      h('p', { class: 'muted small' }, 'Sessions expire after inactivity and after an absolute lifetime. Changing the password or enabling/disabling 2FA signs out all other sessions.'),
+      h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'IP', 'Browser', 'Signed in', 'Last active', ''].map((t) => h('th', {}, t)))), tbody)),
+      h('div', { class: 'row', style: { marginTop: '10px' } }, others));
+  };
+  renderSessions();
+}
+
 async function pageSettings() {
   let st = {};
   try { st = await GET('/settings'); } catch (e) { toast(e.message, 'bad'); }
   const tgEnabled = h('input', { type: 'checkbox', checked: st.telegramEnabled });
   const tgToken = h('input', { type: 'password', autocomplete: 'off', placeholder: st.telegramTokenSet ? '•••••• (stored — paste to replace)' : '123456:ABC-…' });
   const tgChat = h('input', { value: st.telegramChatId || '', placeholder: 'e.g. 123456789' });
+  const secBoxes = Object.entries(st.securityAlerts || {}).map(([k, v]) => [k, h('input', { type: 'checkbox', checked: v.enabled }), v.label]);
   const saveTg = h('button', { class: 'primary', onclick: () => withBusy(saveTg, async () => {
-    await api('PUT', '/settings', { telegramEnabled: tgEnabled.checked, telegramToken: tgToken.value, telegramChatId: tgChat.value });
+    await api('PUT', '/settings', {
+      telegramEnabled: tgEnabled.checked, telegramToken: tgToken.value, telegramChatId: tgChat.value,
+      securityAlerts: Object.fromEntries(secBoxes.map(([k, cb]) => [k, cb.checked])),
+    });
     tgToken.value = ''; toast('Settings saved', 'ok');
   }) }, 'Save');
   const testTg = h('button', { onclick: () => withBusy(testTg, async () => { await POST('/settings/telegram-test'); toast('Test message sent', 'ok'); }) }, 'Send test');
@@ -705,19 +834,27 @@ async function pageSettings() {
   const nw2 = h('input', { type: 'password', autocomplete: 'new-password' });
   const chg = h('button', { class: 'primary', onclick: () => withBusy(chg, async () => {
     if (nw.value !== nw2.value) throw new Error('New passwords do not match');
-    await POST('/password', { current: cur.value, next: nw.value });
-    toast('Password changed — please sign in again', 'ok'); boot();
+    const r = await POST('/password', { current: cur.value, next: nw.value });
+    cur.value = nw.value = nw2.value = '';
+    toast(`Password changed${r.revokedSessions ? ` — ${r.revokedSessions} other session(s) signed out` : ''}`, 'ok'); renderSessions();
   }) }, 'Change password');
+  const p2fa = h('div', { class: 'panel' });
+  const psess = h('div', { class: 'panel' });
   layout([h('h1', {}, 'Settings'),
-    h('div', { class: 'panel' }, h('h2', {}, 'Telegram alert notifications'),
-      h('p', { class: 'muted small' }, 'Alert start/resolve events are sent to this chat when enabled. The bot token is stored encrypted (AES-256-GCM).'),
+    h('div', { class: 'panel' }, h('h2', {}, 'Telegram notifications'),
+      h('p', { class: 'muted small' }, 'Server alert start/resolve events and the security events selected below are sent to this chat when enabled. Security events are always recorded in the audit log. The bot token is stored encrypted (AES-256-GCM).'),
       h('div', { class: 'field row' }, tgEnabled, 'Enable Telegram notifications'),
       h('div', { class: 'grid2' }, h('div', { class: 'field' }, h('label', {}, 'Bot token'), tgToken), h('div', { class: 'field' }, h('label', {}, 'Chat ID'), tgChat)),
+      h('div', { class: 'field' }, h('label', {}, 'Security alerts'),
+        h('div', { class: 'checks' }, secBoxes.map(([, cb, label]) => h('label', { class: 'row small' }, cb, label)))),
       h('div', { class: 'row' }, saveTg, testTg)),
+    p2fa, psess,
     h('div', { class: 'panel' }, h('h2', {}, 'Admin password'),
       h('div', { class: 'grid2' }, h('div', { class: 'field' }, h('label', {}, 'Current password'), cur), h('div', {})),
       h('div', { class: 'grid2' }, h('div', { class: 'field' }, h('label', {}, 'New password (min. 10)'), nw), h('div', { class: 'field' }, h('label', {}, 'Repeat new password'), nw2)),
       chg)]);
+  panel2fa(p2fa);
+  panelSessions(psess);
 }
 
 boot();

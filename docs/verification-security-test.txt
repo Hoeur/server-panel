@@ -1,0 +1,128 @@
+
+== TOTP implementation vs RFC test vectors ==
+PASS  RFC 4226 HOTP vectors (10)
+PASS  RFC 6238 TOTP SHA1 vectors (6)
+
+== Key migration: legacy data/secret.key -> ~/.config/serverpanel/secret.key ==
+PASS  legacy-layout panel starts with key in data dir
+PASS  first-run setup
+PASS  create server with encrypted credentials
+PASS  configure Telegram (mock endpoint)
+PASS  wrong PANEL_SECRET -> refuses to start  — exit 78
+PASS  mismatched legacy key -> refuses to start
+PASS  failed migration leaves no new key and keeps legacy key
+PASS  startup migrates key
+PASS  legacy data/secret.key removed
+PASS  new key file exists with same key
+PASS  key file mode 0600  — 600
+PASS  key dir mode 0700  — 700
+PASS  login after migration
+PASS  stored SSH credentials still decrypt (test connection)
+PASS  Telegram token still decrypts
+PASS  Telegram test goes to mock API base with stored token
+PASS  restart after migration: loads key from new location
+
+== Security headers ==
+PASS  nosniff / no-referrer / Permissions-Policy present
+PASS  no HSTS without COOKIE_SECURE
+
+== Login alerts ==
+PASS  login from new IP
+PASS  Telegram: successful-login alert with IP + UA
+PASS  Telegram: new-IP alert
+PASS  no new-IP alert for a known IP
+
+== TOTP 2FA ==
+PASS  2FA setup requires password
+PASS  2FA setup returns QR (SVG data URL) + secret
+PASS  enable rejects wrong code
+PASS  enable with valid code  — revoked 4 other session(s)
+PASS  enabling 2FA revoked other sessions (B -> 401)
+PASS  current session kept
+PASS  Telegram: 2FA-enabled alert
+PASS  2FA status enabled, 8 recovery codes
+PASS  password step returns twoFactor + pending token, no session cookie
+PASS  no access with only the password step
+PASS  wrong TOTP code rejected
+PASS  bogus pending token rejected
+PASS  valid TOTP code accepted
+PASS  reused TOTP code rejected
+PASS  recovery code accepted
+PASS  same recovery code rejected the 2nd time
+PASS  recovery code is case/format-insensitive
+PASS  recovery codes remaining = 6
+
+== TOTP step is rate-limited like the password step ==
+PASS  5 wrong codes -> 401s  — 401,401,401,401,401
+PASS  6th 2FA attempt locked (429)
+PASS  password step also locked for that IP
+PASS  Telegram: lockout alert
+PASS  lock expires; login with recovery code works
+
+== Session management ==
+PASS  sessions list has current session with ip + user agent + timestamps  — 5 sessions
+PASS  G logs in
+PASS  G terminal opens
+PASS  G terminal echoes
+PASS  revoke G session
+PASS  revoked session closes open terminal WS  — code 4401 "Session revoked" after 9 ms
+PASS  revoked session gets 401 on API
+PASS  revoked session cannot open new terminal
+PASS  H logged in
+PASS  log out all other devices  — 5 revoked
+PASS  H -> 401, A still 200
+PASS  only current session remains
+
+== sudo actions -> audit + alert ==
+PASS  sudo-backed file read works
+PASS  Telegram: sudo alert with server + action
+PASS  sudo log tail alert
+PASS  audit marks sudo actions
+
+== Password change ==
+PASS  I logged in
+PASS  wrong current password rejected
+PASS  password changed
+PASS  other session revoked, current kept
+PASS  Telegram: password-changed alert
+
+== Disable 2FA ==
+PASS  disable rejects missing/wrong code
+PASS  disable rejects wrong password
+PASS  disable with password + current TOTP code
+PASS  disabling revoked other sessions
+PASS  Telegram: 2FA-disabled alert
+PASS  login is single-step again
+
+== Per-category alert toggle ==
+PASS  login alert suppressed when category disabled
+PASS  settings expose toggles
+
+== No secrets in audit log or alerts ==
+PASS  audit contains security events
+PASS  audit has no secrets
+PASS  Telegram messages have no secrets  — 30 messages
+PASS  all Telegram calls used the stored token + chat id
+PASS  panel stdout/stderr has no secrets
+
+== Idle timeout (SESSION_IDLE_MINUTES=0.05 = 3 s) ==
+PASS  login
+PASS  activity keeps session alive past the idle limit (6 s)
+PASS  idle session expires (401)
+PASS  idle terminal WS closed when session idles out  — "Session expired"
+
+== Persistent lockout (per IP and per username) survives restart ==
+PASS  5 failures from one IP -> 401s
+PASS  IP locked even with correct credentials
+PASS  other IP unaffected by IP lock
+PASS  username locked after failures from 5 different IPs
+PASS  IP lock persists across restart  — retry-after 600s
+PASS  username lock persists across restart
+
+== Dry run: key migration on a snapshot COPY of the live data dir ==
+PASS  live-copy: migration + full decrypt verification succeeded  — 0 encrypted record(s) verified
+PASS  live-copy: key moved out of the copied data dir
+PASS  live data dir untouched
+
+95 passed, 0 failed
+ALL PASSED

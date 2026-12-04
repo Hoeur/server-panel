@@ -9,7 +9,11 @@ import {
   listServers, requireServer, getServerWithSecrets, normalizeInput, createServer, updateServer, deleteServer,
 } from './servers.js';
 import { run, runOk, getSftp, sftpCall, isPermErr, testConnection, dropClient } from './ssh.js';
-import { getStatus, getHistory, forget, pollNow, sendTelegram } from './monitor.js';
+import { getStatus, getHistory, forget, pollNow } from './monitor.js';
+import { sendTelegram, securityAlert, SECURITY_CATEGORIES, securityAlertEnabled } from './notify.js';
+import { requestContext } from './context.js';
+import { getServer } from './servers.js';
+import QRCode from 'qrcode';
 import {
   HttpError, q, validUnit, validPid, validSignal, validPath, validFileName, validContainer, clampInt, joinPath, timestampSuffix,
 } from './util.js';
@@ -20,8 +24,21 @@ const MAX_EDIT_BYTES = 2 * 1024 * 1024;
 
 // ---------- helpers ----------
 const ip = (req) => req.ip || req.socket.remoteAddress;
+const ua = (req) => String(req.get('user-agent') || '').slice(0, 300);
+
+/** If the current request used sudo and it has not been reported yet, alert (Telegram) once. */
+function reportSudo(req, action, server, detail, ok) {
+  const ctx = req.ctx;
+  if (!ctx?.sudo || ctx.sudoReported) return false;
+  ctx.sudoReported = true;
+  const srv = server || (ctx.sudoServers?.[0] != null ? getServer(ctx.sudoServers[0]) : null);
+  securityAlert('sudo', { title: `sudo used: ${action}${ok ? '' : ' (failed)'}`, user: req.user, ip: ip(req), server: srv, detail });
+  return true;
+}
+
 function log(req, action, server = null, detail = null, ok = true) {
-  audit({ user: req.user || null, ip: ip(req), server, action, detail, ok });
+  const sudo = reportSudo(req, action, server, detail, ok);
+  audit({ user: req.user || null, ip: ip(req), server, action, detail: sudo ? `${detail ?? ''} [sudo]`.trim() : detail, ok });
 }
 /** Run an action and audit both success and failure. */
 async function audited(req, action, server, detail, fn) {
@@ -34,6 +51,22 @@ async function audited(req, action, server, detail, fn) {
     throw e;
   }
 }
+
+// ---------- per-request context (sudo tracking) ----------
+api.use((req, res, next) => {
+  const store = {};
+  req.ctx = store;
+  res.on('finish', () => {
+    // Sudo used by a request that has no explicit audit entry (e.g. a sudo-backed read): record it now.
+    if (store.sudo && !store.sudoReported && req.query?.quiet !== '1') {
+      const srv = store.sudoServers?.[0] != null ? getServer(store.sudoServers[0]) : null;
+      const action = `${req.method} ${req.baseUrl}${req.route?.path || ''}`.slice(0, 120);
+      reportSudo(req, action, srv, null, res.statusCode < 400);
+      audit({ user: req.user || null, ip: ip(req), server: srv, action: 'sudo.used', detail: action, ok: res.statusCode < 400 });
+    }
+  });
+  requestContext.run(store, next);
+});
 
 // ---------- CSRF: JSON-only mutating requests + custom header ----------
 api.use((req, res, next) => {
@@ -51,7 +84,8 @@ api.use(express.json({ limit: '4mb' }));
 
 // ---------- public auth endpoints ----------
 api.use((req, _res, next) => {
-  req.user = auth.sessionUser(auth.parseCookies(req.headers.cookie)[auth.COOKIE]);
+  req.session = auth.sessionFromToken(auth.parseCookies(req.headers.cookie)[auth.COOKIE]);
+  req.user = req.session?.username ?? null;
   next();
 });
 
@@ -62,31 +96,73 @@ api.get('/state', (req, res) => {
 api.post('/setup', (req, res) => {
   const { username, password } = req.body || {};
   auth.createAdmin(username, password);
-  const token = auth.createSession(username);
+  const { token } = auth.createSession(username, { ip: ip(req), ua: ua(req) });
+  auth.noteLoginIp(ip(req));
   res.setHeader('Set-Cookie', auth.sessionCookie(token));
   audit({ user: username, ip: ip(req), action: 'setup.admin_created' });
   res.json({ ok: true, user: username });
 });
 
+/** Count a failed authentication step against the IP and username; alert on new lockouts. */
+function authFailure(req, username, stage, action) {
+  const who = ip(req);
+  const locked = auth.recordFailure(who, username);
+  audit({ user: String(username || '').slice(0, 64) || null, ip: who, action, detail: stage, ok: false });
+  for (const l of locked) {
+    securityAlert('lockout', {
+      title: `Login lockout (${l.kind === 'ip' ? 'IP address' : 'username'})`, user: String(username || '').slice(0, 64), ip: who, ua: ua(req),
+      detail: `${l.kind} locked for ${l.minutes} min after ${stage} failures (level ${l.level})`, auditAction: 'security.lockout', ok: false,
+    });
+  }
+}
+
+function completeLogin(req, res, user, method) {
+  const who = ip(req);
+  auth.recordSuccess(who, user);
+  const { token } = auth.createSession(user, { ip: who, ua: ua(req) });
+  res.setHeader('Set-Cookie', auth.sessionCookie(token));
+  audit({ user, ip: who, action: 'auth.login', detail: method });
+  securityAlert('login', { title: 'Successful login', user, ip: who, ua: ua(req), detail: `method: ${method}` });
+  if (auth.noteLoginIp(who)) securityAlert('new_ip', { title: 'New session from a new IP address', user, ip: who, ua: ua(req), auditAction: 'security.new_ip' });
+  res.json({ ok: true, user });
+}
+
 api.post('/login', (req, res) => {
   const who = ip(req);
-  const allowed = auth.loginAllowed(who);
-  if (!allowed.ok) {
-    res.setHeader('Retry-After', String(allowed.retryAfter));
-    throw new HttpError(429, `Too many failed attempts. Try again in ${Math.ceil(allowed.retryAfter / 60)} min.`);
-  }
   const { username, password } = req.body || {};
-  const user = auth.checkCredentials(String(username || ''), String(password || ''));
+  const uname = String(username || '').slice(0, 64);
+  auth.assertNotLocked(who, uname, res);
+  const user = auth.checkCredentials(uname, String(password || ''));
   if (!user) {
-    auth.loginFailed(who);
-    audit({ user: String(username || '').slice(0, 64), ip: who, action: 'auth.login', ok: false });
+    authFailure(req, uname, 'password', 'auth.login');
     throw new HttpError(401, 'Invalid username or password');
   }
-  auth.loginSucceeded(who);
-  const token = auth.createSession(user);
-  res.setHeader('Set-Cookie', auth.sessionCookie(token));
-  audit({ user, ip: who, action: 'auth.login' });
-  res.json({ ok: true, user });
+  if (auth.totpEnabled()) {
+    const p = auth.createPending(user, { ip: who, ua: ua(req) });
+    audit({ user, ip: who, action: 'auth.login_password_ok', detail: 'awaiting 2FA code' });
+    return res.json({ ok: true, twoFactor: true, pendingToken: p.token, expiresIn: p.expiresIn });
+  }
+  completeLogin(req, res, user, 'password');
+});
+
+api.post('/login/2fa', (req, res) => {
+  const who = ip(req);
+  const token = req.body?.pendingToken;
+  auth.assertNotLocked(who, null, res);
+  const p = auth.getPending(token);
+  if (!p || p.ip !== who) {
+    authFailure(req, null, '2fa (invalid/expired step token)', 'auth.login_2fa');
+    throw new HttpError(401, 'Login step expired — please sign in again');
+  }
+  auth.assertNotLocked(who, p.username, res);
+  const method = auth.verifySecondFactor(req.body?.code);
+  if (!method) {
+    auth.bumpPending(token);
+    authFailure(req, p.username, '2fa', 'auth.login_2fa');
+    throw new HttpError(401, 'Invalid authentication code');
+  }
+  auth.deletePending(token);
+  completeLogin(req, res, p.username, method === 'totp' ? 'password + TOTP' : 'password + recovery code');
 });
 
 api.post('/logout', (req, res) => {
@@ -99,11 +175,80 @@ api.post('/logout', (req, res) => {
 // ---------- everything below requires a session ----------
 api.use((req, _res, next) => (req.user ? next() : next(new HttpError(401, 'Not authenticated'))));
 
+/** Re-authenticate a sensitive action: password (+ optional 2FA code). Failures count toward lockout. */
+function reauth(req, res, { password, code, needCode }) {
+  const who = ip(req);
+  auth.assertNotLocked(who, req.user, res);
+  if (!auth.verifyAdminPassword(password)) {
+    authFailure(req, req.user, 'reauth password', 'auth.reauth');
+    throw new HttpError(403, 'Current password is wrong');
+  }
+  if (needCode && !auth.verifySecondFactor(code)) {
+    authFailure(req, req.user, 'reauth 2fa', 'auth.reauth');
+    throw new HttpError(403, 'Invalid authentication code');
+  }
+}
+
 api.post('/password', (req, res) => {
-  auth.changePassword(req.body?.current, req.body?.next);
-  log(req, 'auth.password_changed');
-  res.setHeader('Set-Cookie', auth.sessionCookie('', { clear: true }));
-  res.json({ ok: true });
+  reauth(req, res, { password: req.body?.current });
+  const revoked = auth.changePassword(req.body?.current, req.body?.next, req.session.token_hash);
+  securityAlert('password', { title: 'Admin password changed', user: req.user, ip: ip(req), ua: ua(req), detail: `${revoked} other session(s) revoked`, auditAction: 'auth.password_changed' });
+  res.json({ ok: true, revokedSessions: revoked });
+});
+
+// ---------- 2FA ----------
+api.get('/2fa', (_req, res) => res.json(auth.totpStatus()));
+
+api.post('/2fa/setup', async (req, res) => {
+  reauth(req, res, { password: req.body?.password });
+  const s = auth.startTotpSetup();
+  const svg = await QRCode.toString(s.otpauthUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
+  log(req, 'auth.2fa_setup_started');
+  res.json({ secret: s.secret, otpauthUrl: s.otpauthUrl, qr: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}` });
+});
+
+api.post('/2fa/enable', (req, res) => {
+  const codes = auth.confirmTotpSetup(req.body?.code);
+  const revoked = auth.revokeOtherSessions(req.session.token_hash);
+  securityAlert('twofa', { title: '2FA enabled', user: req.user, ip: ip(req), ua: ua(req), detail: `${revoked} other session(s) revoked`, auditAction: 'auth.2fa_enabled' });
+  res.json({ ok: true, recoveryCodes: codes, revokedSessions: revoked });
+});
+
+api.post('/2fa/disable', (req, res) => {
+  if (!auth.totpEnabled()) throw new HttpError(409, '2FA is not enabled');
+  reauth(req, res, { password: req.body?.password, code: req.body?.code, needCode: true });
+  auth.disableTotp();
+  const revoked = auth.revokeOtherSessions(req.session.token_hash);
+  securityAlert('twofa', { title: '2FA disabled', user: req.user, ip: ip(req), ua: ua(req), detail: `${revoked} other session(s) revoked`, auditAction: 'auth.2fa_disabled' });
+  res.json({ ok: true, revokedSessions: revoked });
+});
+
+api.post('/2fa/recovery-codes', (req, res) => {
+  if (!auth.totpEnabled()) throw new HttpError(409, '2FA is not enabled');
+  reauth(req, res, { password: req.body?.password, code: req.body?.code, needCode: true });
+  const codes = auth.regenerateRecoveryCodes();
+  securityAlert('twofa', { title: '2FA recovery codes regenerated', user: req.user, ip: ip(req), ua: ua(req), auditAction: 'auth.2fa_recovery_regenerated' });
+  res.json({ ok: true, recoveryCodes: codes });
+});
+
+// ---------- sessions ----------
+api.get('/sessions', (req, res) => res.json(auth.listSessions(req.session.token_hash)));
+
+api.delete('/sessions/:sid', (req, res) => {
+  const sid = String(req.params.sid);
+  if (!/^[0-9a-f]{24}$/.test(sid)) throw new HttpError(400, 'Invalid session id');
+  const n = auth.revokeSession(sid);
+  if (!n) throw new HttpError(404, 'Session not found');
+  const self = sid === req.session.sid;
+  if (self) res.setHeader('Set-Cookie', auth.sessionCookie('', { clear: true }));
+  log(req, 'session.revoke', null, self ? 'current session' : `session ${sid.slice(0, 8)}…`);
+  res.json({ ok: true, self });
+});
+
+api.post('/sessions/revoke-others', (req, res) => {
+  const n = auth.revokeOtherSessions(req.session.token_hash);
+  log(req, 'session.revoke_others', null, `${n} session(s)`);
+  res.json({ ok: true, revoked: n });
 });
 
 // ---------- servers ----------
@@ -475,6 +620,7 @@ api.get('/settings', (_req, res) => {
     telegramEnabled: getSetting('telegram_enabled') === '1',
     telegramChatId: getSetting('telegram_chat_id') || '',
     telegramTokenSet: !!getSetting('telegram_token'),
+    securityAlerts: Object.fromEntries(Object.entries(SECURITY_CATEGORIES).map(([k, label]) => [k, { label, enabled: securityAlertEnabled(k) }])),
   });
 });
 
@@ -490,7 +636,15 @@ api.put('/settings', (req, res) => {
   }
   if (b.clearTelegramToken) setSetting('telegram_token', null);
   if (b.telegramEnabled !== undefined) setSetting('telegram_enabled', b.telegramEnabled ? '1' : '0');
-  log(req, 'settings.update', null, 'telegram');
+  const changed = ['telegram'];
+  if (b.securityAlerts && typeof b.securityAlerts === 'object') {
+    for (const [k, v] of Object.entries(b.securityAlerts)) {
+      if (!(k in SECURITY_CATEGORIES)) continue;
+      setSetting(`secalert_${k}`, v ? '1' : '0');
+      changed.push(`secalert_${k}=${v ? 'on' : 'off'}`);
+    }
+  }
+  log(req, 'settings.update', null, changed.join(', '));
   res.json({ ok: true });
 });
 

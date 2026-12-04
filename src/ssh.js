@@ -1,5 +1,6 @@
 // Persistent SSH connection pool (one multiplexed connection per server) with
 // TOFU host-key pinning, command execution, optional sudo, and SFTP helpers.
+import { markSudo } from './context.js';
 import { Client } from 'ssh2';
 import crypto from 'node:crypto';
 import { getServerWithSecrets, setHostFingerprint } from './servers.js';
@@ -131,9 +132,15 @@ export async function run(serverId, command, { sudo = 'auto', ...opts } = {}) {
   if (!cfg) throw new HttpError(404, 'Server not found');
   const client = await getClient(serverId);
   const canSudo = cfg.useSudo && cfg.username !== 'root';
-  if (sudo === true && canSudo) return execOn(client, ...wrapSudo(cfg, command, opts));
+  if (sudo === true && canSudo) {
+    markSudo(serverId);
+    const r1 = await execOn(client, ...wrapSudo(cfg, command, opts));
+    r1.usedSudo = true;
+    return r1;
+  }
   const res = await execOn(client, command, opts);
   if (sudo === 'auto' && canSudo && res.code !== 0 && PERM_RE.test(res.stderr + res.stdout)) {
+    markSudo(serverId);
     const r2 = await execOn(client, ...wrapSudo(cfg, command, opts));
     r2.usedSudo = true;
     return r2;

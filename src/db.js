@@ -71,7 +71,55 @@ CREATE TABLE IF NOT EXISTS audit (
   ok INTEGER NOT NULL DEFAULT 1
 );
 CREATE INDEX IF NOT EXISTS audit_ts ON audit(ts);
+CREATE TABLE IF NOT EXISTS recovery_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  used_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS login_pending (
+  token_hash TEXT PRIMARY KEY,
+  username TEXT NOT NULL,
+  ip TEXT,
+  user_agent TEXT,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS auth_failures (
+  kind TEXT NOT NULL,          -- 'ip' | 'user'
+  key TEXT NOT NULL,
+  fail_count INTEGER NOT NULL DEFAULT 0,
+  window_start INTEGER NOT NULL,
+  locked_until INTEGER NOT NULL DEFAULT 0,
+  lock_level INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (kind, key)
+);
+CREATE TABLE IF NOT EXISTS known_ips (
+  ip TEXT PRIMARY KEY,
+  first_seen INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL
+);
 `);
+
+// ---- additive column migrations ----
+function addColumn(table, col, ddl) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!cols.includes(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${ddl}`);
+}
+addColumn('sessions', 'sid', 'TEXT');
+addColumn('sessions', 'last_seen', 'INTEGER');
+addColumn('sessions', 'ip', 'TEXT');
+addColumn('sessions', 'user_agent', 'TEXT');
+db.exec(`UPDATE sessions SET sid = lower(hex(randomblob(12))) WHERE sid IS NULL;
+  UPDATE sessions SET last_seen = created_at WHERE last_seen IS NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS sessions_sid ON sessions(sid);`);
+addColumn('admin', 'totp_enabled', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('admin', 'totp_secret_enc', 'TEXT');
+addColumn('admin', 'totp_last_step', 'INTEGER');
+addColumn('admin', 'totp_pending_enc', 'TEXT');
+addColumn('admin', 'totp_pending_at', 'INTEGER');
 
 export function getSetting(key, def = null) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
