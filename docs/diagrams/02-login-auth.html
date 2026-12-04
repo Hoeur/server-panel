@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign-in, 2FA, sessions, lockout</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b1220; }
+  svg { display: block; width: 100%; max-width: 1080px; height: auto; margin: 0 auto; }
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1839" viewBox="0 0 1080 1839"><defs><marker id="m94a3b8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker><marker id="m2dd4bf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/></marker><marker id="mc084fc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c084fc"/></marker><marker id="mfbbf24" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker><marker id="mf87171" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker><marker id="m9ca3af" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9ca3af"/></marker></defs><rect width="100%" height="100%" fill="#0b1220"/><path d="M 640.0 443.4 L 708.0 443.4" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 312.9 L 365.0 370.9" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 630.5 L 708.0 630.5" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 514.0 L 365.0 572.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 686.9 L 365.0 744.9" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 990.4 L 708.0 990.4" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 859.8 L 365.0 917.8" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 1061.0 L 365.0 1119.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 90.0 803.3 L 58.0 803.3 L 58.0 1191.5 L 88.0 1191.5" fill="none" stroke="#9ca3af" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#m9ca3af)"/>
+<path d="M 365.0 1262.2 L 365.0 1320.2" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="40.0" y="66.0" font-family="DejaVu Sans" font-size="40" font-weight="700" fill="#e5e7eb" text-anchor="start">Sign-in · 2FA · sessions · lockout</text>
+<text x="40.0" y="104.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">Password first, then a one-time TOTP or recovery code. Failures and lockouts are stored in</text>
+<text x="40.0" y="134.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">SQLite, so a restart does not reset them.</text>
+<rect x="90" y="200" width="550" height="112.85" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+<text x="365.0" y="247.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bfdbfe" text-anchor="middle">Sign in</text>
+<text x="365.0" y="284.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">POST /api/login · username + password</text>
+<circle cx="90" cy="200" r="20" fill="#60a5fa" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="208.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">1</text>
+<rect x="90" y="372.85" width="550" height="141.2" rx="14" fill="#2a1a00" stroke="#f59e0b" stroke-width="2"/>
+<text x="365.0" y="420.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fde68a" text-anchor="middle">Locked out?</text>
+<text x="365.0" y="457.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">lockouts table in SQLite · per IP and per</text>
+<text x="365.0" y="485.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">username</text>
+<circle cx="90" cy="372.85" r="20" fill="#f59e0b" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="380.9" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">2</text>
+<rect x="710" y="372.85" width="330" height="141.2" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="421.4" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">429 · try later</text>
+<text x="875.0" y="457.7" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">Retry-After · Telegram alert</text>
+<text x="875.0" y="484.7" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">on lockout</text>
+<rect x="653.4453125" y="412.45" width="43.109375" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="429.4" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">yes</text>
+<rect x="90" y="574.05" width="550" height="112.85" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="621.3" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">Check password</text>
+<text x="365.0" y="658.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">scrypt (N = 2^15) · constant-time compare</text>
+<circle cx="90" cy="574.05" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="582.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">3</text>
+<rect x="710" y="574.05" width="330" height="165.5" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="621.3" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">Failure counted</text>
+<text x="875.0" y="657.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">5 fails/15 min → lock,</text>
+<text x="875.0" y="684.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">doubles on repeat (max 24</text>
+<text x="875.0" y="711.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">h) · audit</text>
+<rect x="641.2109375" y="599.4749999999999" width="67.578125" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="616.5" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">wrong</text>
+<rect x="375.0" y="532.05" width="36.90625" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="381.0" y="551.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#9ca3af" text-anchor="start">no</text>
+<rect x="90" y="746.9" width="550" height="112.85" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="794.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">Pending 2FA token</text>
+<text x="365.0" y="831.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">short-lived, single-use · not a session yet</text>
+<circle cx="90" cy="746.9" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="754.9" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">4</text>
+<rect x="375.0" y="704.9" width="75.25" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="381.0" y="723.9" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#9ca3af" text-anchor="start">match</text>
+<rect x="90" y="919.75" width="550" height="141.2" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+<text x="365.0" y="967.0" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bfdbfe" text-anchor="middle">Second step: 6-digit TOTP</text>
+<text x="365.0" y="1004.3" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">POST /api/login/2fa · or a one-time recovery</text>
+<text x="365.0" y="1032.7" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">code · step token: 5 min, 5 tries, same IP</text>
+<circle cx="90" cy="919.75" r="20" fill="#60a5fa" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="927.8" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">5</text>
+<rect x="710" y="919.75" width="330" height="141.2" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="968.3" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">Wrong code</text>
+<text x="875.0" y="1004.6" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">counts toward the same</text>
+<text x="875.0" y="1031.6" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">lockout</text>
+<rect x="641.2109375" y="959.35" width="67.578125" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="976.4" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">wrong</text>
+<rect x="90" y="1120.95" width="550" height="141.2" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="365.0" y="1168.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">Session created</text>
+<text x="365.0" y="1205.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">random token → cookie sp_session (HttpOnly,</text>
+<text x="365.0" y="1233.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">SameSite=Strict) · DB stores only its SHA-256</text>
+<circle cx="90" cy="1120.95" r="20" fill="#2dd4bf" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1129.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">6</text>
+<rect x="375.0" y="1078.95" width="59.921875" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="381.0" y="1098.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#9ca3af" text-anchor="start">valid</text>
+<text x="44" y="997.4375" font-family="DejaVu Sans" font-size="18" fill="#9ca3af" text-anchor="middle" transform="rotate(-90 44 997.4375)">if 2FA is off</text>
+<rect x="90" y="1322.15" width="550" height="141.2" rx="14" fill="#3b1d06" stroke="#fbbf24" stroke-width="2"/>
+<text x="365.0" y="1369.4" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fde68a" text-anchor="middle">Audit + Telegram</text>
+<text x="365.0" y="1406.7" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">login.ok in audit log · alert on every sign-in and</text>
+<text x="365.0" y="1435.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">on a new IP</text>
+<circle cx="90" cy="1322.15" r="20" fill="#fbbf24" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1330.2" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">7</text>
+<text x="40.0" y="1533.4" font-family="DejaVu Sans" font-size="28" font-weight="700" fill="#e5e7eb" text-anchor="start">Session lifecycle</text>
+<rect x="40" y="1559.3500000000001" width="326" height="230.4" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="203.0" y="1651.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">Each request</text>
+<text x="203.0" y="1688.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">token re-checked: idle</text>
+<text x="203.0" y="1716.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">timeout + 12 h max age</text>
+<rect x="377" y="1559.3500000000001" width="326" height="230.4" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+<text x="540.0" y="1651.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#f1f5f9" text-anchor="middle">Idle too long</text>
+<text x="540.0" y="1688.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">session ends → back to</text>
+<text x="540.0" y="1716.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">sign-in</text>
+<rect x="714" y="1559.3500000000001" width="326" height="230.4" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="877.0" y="1606.6" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">Settings →</text>
+<text x="877.0" y="1639.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">Sessions</text>
+<text x="877.0" y="1676.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">list devices &amp; IPs, revoke</text>
+<text x="877.0" y="1704.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">any; password or 2FA</text>
+<text x="877.0" y="1733.1" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">change revokes other</text>
+<text x="877.0" y="1761.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">sessions</text></svg>

@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ServerPanel · System architecture</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b1220; }
+  svg { display: block; width: 100%; max-width: 1080px; height: auto; margin: 0 auto; }
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2204" viewBox="0 0 1080 2204"><defs><marker id="m94a3b8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker><marker id="m2dd4bf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/></marker><marker id="mc084fc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c084fc"/></marker><marker id="mfbbf24" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker></defs><rect width="100%" height="100%" fill="#0b1220"/><rect x="40" y="190" width="1000" height="175" rx="20" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="12 8"/>
+<rect x="60" y="174" width="186.296875" height="32" rx="6" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="72.0" y="198.0" font-family="DejaVu Sans" font-size="21" font-weight="700" fill="#60a5fa" text-anchor="start">① Your device</text>
+<path d="M 540.0 365.0 L 540.0 465.9" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 300.0 1273.5 L 300.0 1331.5" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linejoin="round" marker-end="url(#m2dd4bf)"/>
+<path d="M 780.0 1273.5 L 780.0 1331.5" fill="none" stroke="#c084fc" stroke-width="3" stroke-linejoin="round" marker-end="url(#mc084fc)"/>
+<rect x="40" y="467.85" width="1000" height="1069.2000000000003" rx="20" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-dasharray="12 8"/>
+<rect x="60" y="451.85" width="589.328125" height="32" rx="6" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="72.0" y="475.9" font-family="DejaVu Sans" font-size="21" font-weight="700" fill="#818cf8" text-anchor="start">② ServerPanel host · Express on 127.0.0.1:8088</text>
+<path d="M 300.0 1537.1 L 300.0 1655.1" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 860.0 1537.1 L 860.0 1655.1" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" marker-end="url(#mfbbf24)"/>
+<rect x="40" y="1657.0500000000002" width="600" height="497.0499999999997" rx="20" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="12 8"/>
+<rect x="60" y="1641.0500000000002" width="324.15625" height="32" rx="6" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="72.0" y="1665.1" font-family="DejaVu Sans" font-size="21" font-weight="700" fill="#94a3b8" text-anchor="start">③ Managed Linux servers</text>
+<rect x="680" y="1657.0500000000002" width="360" height="497.0499999999997" rx="20" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="12 8"/>
+<rect x="700" y="1641.0500000000002" width="166.40625" height="32" rx="6" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="712.0" y="1665.1" font-family="DejaVu Sans" font-size="21" font-weight="700" fill="#fbbf24" text-anchor="start">④ Alerts out</text>
+<text x="40.0" y="66.0" font-family="DejaVu Sans" font-size="40" font-weight="700" fill="#e5e7eb" text-anchor="start">ServerPanel · System architecture</text>
+<text x="40.0" y="104.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">Dashed boxes are trust boundaries. The panel holds root-level SSH access, so it listens on</text>
+<text x="40.0" y="134.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">loopback only and is reached through a private tunnel.</text>
+<rect x="200" y="225" width="680" height="112.85" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+<text x="540.0" y="272.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bfdbfe" text-anchor="middle">Browser · single-page UI</text>
+<text x="540.0" y="309.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">public/app.js · xterm.js · Chart.js</text>
+<rect x="556" y="376.85" width="389.6875" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="562.0" y="395.9" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="start">Tailscale  or  SSH tunnel (ssh -L 8088)</text>
+<rect x="556" y="402.85" width="400.796875" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="562.0" y="421.9" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="start">HTTP + WebSocket · cookie sp_session</text>
+<rect x="80" y="509.85" width="920" height="112.85" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="540.0" y="557.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">index.js · Express HTTP + WebSocket</text>
+<text x="540.0" y="594.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">security headers &amp; CSP · static UI · /ws/terminal upgrade</text>
+<rect x="80" y="648.7" width="440" height="141.2" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="300.0" y="695.9" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">api.js</text>
+<text x="300.0" y="733.3" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">REST /api/* · CSRF gate · input</text>
+<text x="300.0" y="761.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">validation</text>
+<rect x="560" y="648.7" width="440" height="141.2" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="780.0" y="695.9" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">auth.js</text>
+<text x="780.0" y="733.3" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">scrypt · TOTP 2FA · sessions with idle</text>
+<text x="780.0" y="761.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">timeout &amp; revoke · IP + user lockout</text>
+<rect x="80" y="809.9000000000001" width="440" height="141.2" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="300.0" y="857.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">ssh.js</text>
+<text x="300.0" y="894.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">SSH pool · host-key pin · exec /</text>
+<text x="300.0" y="922.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">sudo -S · SFTP · shells</text>
+<rect x="560" y="809.9000000000001" width="440" height="141.2" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="780.0" y="857.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">monitor.js</text>
+<text x="780.0" y="894.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">5 s metrics poller · thresholds ·</text>
+<text x="780.0" y="922.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">Telegram alerts</text>
+<rect x="80" y="971.1000000000001" width="440" height="141.2" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="300.0" y="1018.3" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">servers.js</text>
+<text x="300.0" y="1055.7" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">server records · credentials</text>
+<text x="300.0" y="1084.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">encrypted</text>
+<rect x="560" y="971.1000000000001" width="440" height="141.2" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="780.0" y="1018.3" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">audit.js</text>
+<text x="780.0" y="1055.7" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">append-only log: who, IP, server,</text>
+<text x="780.0" y="1084.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">action, result</text>
+<rect x="80" y="1132.3000000000002" width="440" height="141.2" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="300.0" y="1193.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">db.js</text>
+<text x="300.0" y="1231.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">node:sqlite · WAL</text>
+<rect x="560" y="1132.3000000000002" width="440" height="141.2" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="780.0" y="1179.5" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">crypto.js</text>
+<text x="780.0" y="1216.9" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">AES-256-GCM · scrypt · master-key</text>
+<text x="780.0" y="1245.2" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">loader</text>
+<rect x="80" y="1333.5000000000002" width="440" height="169.55" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="300.0" y="1380.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">data/panel.db</text>
+<text x="300.0" y="1418.1" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">SQLite, mode 0600: servers,</text>
+<text x="300.0" y="1446.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">sessions, lockouts, metrics, alerts,</text>
+<text x="300.0" y="1474.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">audit</text>
+<rect x="560" y="1333.5000000000002" width="440" height="169.55" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="780.0" y="1394.9" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">Master key file</text>
+<text x="780.0" y="1432.2" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">~/.config/serverpanel/secret.key</text>
+<text x="780.0" y="1460.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">mode 0600 · kept apart from data/</text>
+<rect x="312" y="1568.0500000000002" width="90.984375" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="318.0" y="1587.1" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="start">SSH :22</text>
+<rect x="312" y="1594.0500000000002" width="171.53125" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="318.0" y="1613.1" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="start">pinned host key</text>
+<rect x="772.09375" y="1568.0500000000002" width="75.90625" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="842.0" y="1587.1" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="end">HTTPS</text>
+<rect x="764.1875" y="1594.0500000000002" width="83.8125" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="842.0" y="1613.1" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="end">Bot API</text>
+<rect x="80" y="1697.0500000000002" width="520" height="110.35" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+<text x="340.0" y="1742.3" font-family="DejaVu Sans" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle">AWS EC2</text>
+<text x="340.0" y="1779.1" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">Ubuntu · Amazon Linux</text>
+<rect x="80" y="1825.4" width="520" height="110.35" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+<text x="340.0" y="1870.7" font-family="DejaVu Sans" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle">DigitalOcean</text>
+<text x="340.0" y="1907.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">droplets</text>
+<rect x="80" y="1953.75" width="520" height="110.35" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+<text x="340.0" y="1999.0" font-family="DejaVu Sans" font-size="24" font-weight="700" fill="#f1f5f9" text-anchor="middle">Any VPS / homelab</text>
+<text x="340.0" y="2035.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">any Linux with sshd</text>
+<text x="80.0" y="2104.1" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#9ca3af" text-anchor="start">No agent installed: reads /proc, df,</text>
+<text x="80.0" y="2130.1" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#9ca3af" text-anchor="start">systemctl, ps, docker over SSH</text>
+<rect x="705" y="1697.0500000000002" width="310" height="427.0499999999997" rx="14" fill="#3b1d06" stroke="#fbbf24" stroke-width="2"/>
+<text x="860.0" y="1848.0" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fde68a" text-anchor="middle">Telegram bot</text>
+<text x="860.0" y="1884.3" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">Security: logins, lockouts,</text>
+<text x="860.0" y="1911.3" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">2FA and password</text>
+<text x="860.0" y="1938.3" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">changes, new IP, sudo</text>
+<text x="860.0" y="1965.3" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">Servers: CPU, RAM, disk,</text>
+<text x="860.0" y="1992.3" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">offline</text></svg>

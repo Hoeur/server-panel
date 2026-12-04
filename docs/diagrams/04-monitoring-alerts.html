@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Monitoring and alerts</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b1220; }
+  svg { display: block; width: 100%; max-width: 1080px; height: auto; margin: 0 auto; }
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1514" viewBox="0 0 1080 1514"><defs><marker id="m94a3b8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker><marker id="m2dd4bf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/></marker><marker id="mc084fc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c084fc"/></marker><marker id="mfbbf24" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker><marker id="mf87171" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker><marker id="m9ca3af" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9ca3af"/></marker><marker id="m4ade80" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4ade80"/></marker></defs><rect width="100%" height="100%" fill="#0b1220"/><path d="M 335.0 346.2 L 335.0 394.2" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 335.0 509.0 L 335.0 557.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 335.0 700.2 L 335.0 748.2" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 335.0 891.5 L 335.0 939.5" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 335.0 1054.3 L 335.0 1102.3" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 620.0 820.9 L 678.0 820.9" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" marker-end="url(#mfbbf24)"/>
+<path d="M 620.0 452.6 L 860.0 452.6 L 860.0 748.2" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" marker-end="url(#mf87171)"/>
+<path d="M 860.0 915.8 L 860.0 973.8" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" marker-end="url(#mfbbf24)"/>
+<path d="M 860.0 1114.2 L 860.0 1172.2" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" marker-end="url(#mfbbf24)"/>
+<path d="M 680.0 1045.0 L 652.0 1045.0 L 652.0 1408.5 L 678.0 1408.5" fill="none" stroke="#4ade80" stroke-width="3" stroke-linejoin="round" marker-end="url(#m4ade80)"/>
+<text x="40.0" y="66.0" font-family="DejaVu Sans" font-size="40" font-weight="700" fill="#e5e7eb" text-anchor="start">Monitoring &amp; alerts</text>
+<text x="40.0" y="104.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">Agentless: one SSH command per server every 5 s. Metrics go to SQLite and the charts;</text>
+<text x="40.0" y="134.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">threshold breaches become alert events and Telegram messages.</text>
+<rect x="50" y="205" width="570" height="141.2" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+<text x="335.0" y="252.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#f1f5f9" text-anchor="middle">Timer · every 5 s</text>
+<text x="335.0" y="289.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">POLL_INTERVAL_MS (min 2 s) · one poll in flight</text>
+<text x="335.0" y="317.9" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">per server</text>
+<circle cx="50" cy="205" r="20" fill="#64748b" stroke="#0b1220" stroke-width="3"/>
+<text x="50.0" y="213.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">1</text>
+<rect x="50" y="396.2" width="570" height="112.85" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="335.0" y="443.4" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">ssh.js · pooled connection</text>
+<text x="335.0" y="480.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">one batched command, no sudo, 15 s timeout</text>
+<circle cx="50" cy="396.2" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="50.0" y="404.2" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">2</text>
+<rect x="50" y="559.05" width="570" height="141.2" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+<text x="335.0" y="606.3" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#f1f5f9" text-anchor="middle">Server reads</text>
+<text x="335.0" y="643.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">/proc/stat, meminfo, loadavg, uptime, net/dev,</text>
+<text x="335.0" y="672.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">diskstats · df -P /</text>
+<circle cx="50" cy="559.05" r="20" fill="#64748b" stroke="#0b1220" stroke-width="3"/>
+<text x="50.0" y="567.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">3</text>
+<rect x="50" y="750.25" width="570" height="141.2" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="335.0" y="797.5" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">parseMetrics + derive</text>
+<text x="335.0" y="834.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">deltas → CPU %, RAM %, disk %, network and</text>
+<text x="335.0" y="863.2" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">disk I/O rates</text>
+<circle cx="50" cy="750.25" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="50.0" y="758.2" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">4</text>
+<rect x="50" y="941.45" width="570" height="112.85" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="335.0" y="988.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">metrics table · SQLite</text>
+<text x="335.0" y="1026.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">rows older than 24 h pruned every 10 min</text>
+<circle cx="50" cy="941.45" r="20" fill="#2dd4bf" stroke="#0b1220" stroke-width="3"/>
+<text x="50.0" y="949.5" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">5</text>
+<rect x="50" y="1104.3" width="570" height="141.2" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+<text x="335.0" y="1151.5" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bfdbfe" text-anchor="middle">Charts + cards in the UI</text>
+<text x="335.0" y="1188.8" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">GET /api/servers/:id/metrics → Chart.js ·</text>
+<text x="335.0" y="1217.2" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">dashboard</text>
+<circle cx="50" cy="1104.3" r="20" fill="#60a5fa" stroke="#0b1220" stroke-width="3"/>
+<text x="50.0" y="1112.3" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">6</text>
+<rect x="680" y="750.25" width="360" height="165.5" rx="14" fill="#2a1a00" stroke="#f59e0b" stroke-width="2"/>
+<text x="860.0" y="797.5" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fde68a" text-anchor="middle">Over threshold?</text>
+<text x="860.0" y="833.8" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">CPU / RAM / disk ≥ limit</text>
+<text x="860.0" y="860.8" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">(default 90 %) · offline after 2</text>
+<text x="860.0" y="887.8" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">failed polls</text>
+<text x="640.0" y="438.6" font-family="DejaVu Sans" font-size="19" font-weight="400" fill="#f87171" text-anchor="start">SSH fails 2×</text>
+<text x="640.0" y="482.6" font-family="DejaVu Sans" font-size="19" font-weight="400" fill="#f87171" text-anchor="start">→ offline</text>
+<rect x="680" y="975.75" width="360" height="138.5" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="860.0" y="1023.0" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">alerts table</text>
+<text x="860.0" y="1059.2" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">start / resolve events · one</text>
+<text x="860.0" y="1086.2" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">open alert per kind</text>
+<rect x="870.0" y="933.75" width="85.609375" height="26.0" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="876.0" y="952.8" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#9ca3af" text-anchor="start">change</text>
+<rect x="680" y="1174.25" width="360" height="138.5" rx="14" fill="#3b1d06" stroke="#fbbf24" stroke-width="2"/>
+<text x="860.0" y="1221.5" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fde68a" text-anchor="middle">Telegram</text>
+<text x="860.0" y="1257.8" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">red: breached</text>
+<text x="860.0" y="1284.8" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">green: resolved</text>
+<rect x="680" y="1352.75" width="360" height="111.5" rx="14" fill="#052e16" stroke="#4ade80" stroke-width="2"/>
+<text x="860.0" y="1400.0" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bbf7d0" text-anchor="middle">UI badges</text>
+<text x="860.0" y="1436.2" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">dashboard + detail pages</text></svg>

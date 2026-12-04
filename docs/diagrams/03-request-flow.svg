@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2135" viewBox="0 0 1080 2135"><defs><marker id="m94a3b8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker><marker id="m2dd4bf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/></marker><marker id="mc084fc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c084fc"/></marker><marker id="mfbbf24" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker><marker id="mf87171" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker><marker id="m9ca3af" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9ca3af"/></marker></defs><rect width="100%" height="100%" fill="#0b1220"/><path d="M 365.0 343.5 L 365.0 389.5" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 503.0 L 365.0 549.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 620.2 L 708.0 620.2" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 689.5 L 365.0 735.5" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 806.8 L 708.0 806.8" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 876.0 L 365.0 922.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 993.2 L 708.0 993.2" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 1062.5 L 365.0 1108.5" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 1179.8 L 708.0 1179.8" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 1249.0 L 365.0 1295.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 1366.2 L 708.0 1366.2" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round" marker-end="url(#mfbbf24)"/>
+<path d="M 365.0 1435.5 L 365.0 1481.5" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 1595.0 L 365.0 1641.0" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 350.0 1986.5 L 383.0 1986.5" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 695.0 1986.5 L 728.0 1986.5" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="40.0" y="66.0" font-family="DejaVu Sans" font-size="40" font-weight="700" fill="#e5e7eb" text-anchor="start">One API action, end to end</text>
+<text x="40.0" y="104.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">Example: restart nginx → POST /api/servers/3/services/nginx.service/restart. Each gate</text>
+<text x="40.0" y="134.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">can stop the request (red).</text>
+<rect x="90" y="205" width="550" height="138.5" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+<text x="365.0" y="252.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bfdbfe" text-anchor="middle">Browser fetch()</text>
+<text x="365.0" y="288.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">cookie sp_session · X-Requested-With:</text>
+<text x="365.0" y="315.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">ServerPanel · JSON body</text>
+<circle cx="90" cy="205" r="20" fill="#60a5fa" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="213.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">1</text>
+<rect x="90" y="391.5" width="550" height="111.5" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="438.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">index.js</text>
+<text x="365.0" y="475.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">security headers + CSP · /api → api.js</text>
+<circle cx="90" cy="391.5" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="399.5" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">2</text>
+<rect x="90" y="551.0" width="550" height="138.5" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="365.0" y="598.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">CSRF gate</text>
+<text x="365.0" y="634.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">changes need the custom header and a JSON</text>
+<text x="365.0" y="661.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">content type</text>
+<circle cx="90" cy="551.0" r="20" fill="#c084fc" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="559.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">3</text>
+<rect x="710" y="551.0" width="330" height="138.5" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="598.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">403 / 415</text>
+<text x="875.0" y="634.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">missing header, or a form</text>
+<text x="875.0" y="661.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">post</text>
+<rect x="655.3125" y="589.25" width="39.375" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="606.2" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">fail</text>
+<rect x="90" y="737.5" width="550" height="138.5" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="365.0" y="784.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">Session check · auth.js</text>
+<text x="365.0" y="821.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">SHA-256(token) lookup · idle timeout · 12 h max</text>
+<text x="365.0" y="848.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">age</text>
+<circle cx="90" cy="737.5" r="20" fill="#c084fc" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="745.5" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">4</text>
+<rect x="710" y="737.5" width="330" height="138.5" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="798.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">401</text>
+<text x="875.0" y="834.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">expired or revoked → sign-in</text>
+<rect x="655.3125" y="775.75" width="39.375" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="792.8" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">fail</text>
+<rect x="90" y="924.0" width="550" height="138.5" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="365.0" y="971.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">Validate + quote · util.js</text>
+<text x="365.0" y="1007.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">validUnit, validPid, validPath … · every value</text>
+<text x="365.0" y="1034.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">wrapped by q()</text>
+<circle cx="90" cy="924.0" r="20" fill="#c084fc" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="932.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">5</text>
+<rect x="710" y="924.0" width="330" height="138.5" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="984.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">400</text>
+<text x="875.0" y="1021.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">bad unit, PID, path or signal</text>
+<rect x="655.3125" y="962.25" width="39.375" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="979.2" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">fail</text>
+<rect x="90" y="1110.5" width="550" height="138.5" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="1157.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">SSH pool · ssh.js</text>
+<text x="365.0" y="1194.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">reuse the connection · host key must match the</text>
+<text x="365.0" y="1221.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">pin</text>
+<circle cx="90" cy="1110.5" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1118.5" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">6</text>
+<rect x="710" y="1110.5" width="330" height="138.5" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="1171.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">502 · refused</text>
+<text x="875.0" y="1207.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">HOST KEY MISMATCH</text>
+<rect x="655.3125" y="1148.75" width="39.375" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="1165.8" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">fail</text>
+<rect x="90" y="1297.0" width="550" height="138.5" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="1344.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">Run on the server</text>
+<text x="365.0" y="1380.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">try as the SSH user; on permission error retry with</text>
+<text x="365.0" y="1407.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">sudo -S (password via stdin, never in argv)</text>
+<circle cx="90" cy="1297.0" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1305.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">7</text>
+<rect x="710" y="1297.0" width="330" height="138.5" rx="14" fill="#3b1d06" stroke="#fbbf24" stroke-width="2"/>
+<text x="875.0" y="1344.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fde68a" text-anchor="middle">Telegram</text>
+<text x="875.0" y="1380.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">alert when a sudo action</text>
+<text x="875.0" y="1407.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">runs</text>
+<rect x="647.390625" y="1335.25" width="55.21875" height="23.400000000000002" rx="4" fill="#0b1220" stroke="#0b1220" stroke-width="0"/>
+<text x="675.0" y="1352.2" font-family="DejaVu Sans" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">sudo</text>
+<rect x="90" y="1483.5" width="550" height="111.5" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="365.0" y="1530.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">audit.js</text>
+<text x="365.0" y="1567.0" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">user · IP · server · action · ok / failed</text>
+<circle cx="90" cy="1483.5" r="20" fill="#2dd4bf" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1491.5" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">8</text>
+<rect x="90" y="1643.0" width="550" height="138.5" rx="14" fill="#052e16" stroke="#4ade80" stroke-width="2"/>
+<text x="365.0" y="1690.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bbf7d0" text-anchor="middle">JSON response</text>
+<text x="365.0" y="1726.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">UI refreshes the tab · errors are short, never stack</text>
+<text x="365.0" y="1753.5" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">traces</text>
+<circle cx="90" cy="1643.0" r="20" fill="#4ade80" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1651.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">9</text>
+<text x="40.0" y="1859.5" font-family="DejaVu Sans" font-size="28" font-weight="700" fill="#e5e7eb" text-anchor="start">File edit path</text>
+<text x="260.0" y="1859.5" font-family="DejaVu Sans Mono" font-size="21" font-weight="400" fill="#9ca3af" text-anchor="start">POST /api/servers/:id/files/write</text>
+<rect x="40" y="1887.5" width="310" height="197.9" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="195.0" y="1963.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">Validate</text>
+<text x="195.0" y="2000.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">absolute path, no NUL or</text>
+<text x="195.0" y="2028.7" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">newline · size limit</text>
+<rect x="385" y="1887.5" width="310" height="197.9" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="540.0" y="1948.9" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">Back up first</text>
+<text x="540.0" y="1986.2" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">cp -p file</text>
+<text x="540.0" y="2014.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">file.bak.&lt;timestamp&gt;</text>
+<text x="540.0" y="2042.9" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">(YYYYMMDDHHMMSS)</text>
+<rect x="730" y="1887.5" width="310" height="197.9" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="885.0" y="1934.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">Write</text>
+<text x="885.0" y="1972.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">SFTP, or stage in /tmp</text>
+<text x="885.0" y="2000.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">then sudo cat &gt; file</text>
+<text x="885.0" y="2028.7" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">(keeps owner + mode) ·</text>
+<text x="885.0" y="2057.1" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">audit file.write</text></svg>

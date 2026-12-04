@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1649" viewBox="0 0 1080 1649"><defs><marker id="m94a3b8" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker><marker id="m2dd4bf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/></marker><marker id="mc084fc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c084fc"/></marker><marker id="mfbbf24" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker><marker id="mf87171" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker><marker id="m9ca3af" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9ca3af"/></marker><marker id="m4ade80" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4ade80"/></marker><marker id="m475569" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker></defs><rect width="100%" height="100%" fill="#0b1220"/><path d="M 365.0 374.6 L 365.0 422.6" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 537.4 L 365.0 585.4" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 658.0 L 708.0 658.0" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 728.6 L 365.0 776.6" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 891.4 L 365.0 939.4" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 1082.6 L 365.0 1130.6" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 365.0 1273.8 L 365.0 1321.8" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<path d="M 640.0 1380.3 L 708.0 1380.3" fill="none" stroke="#f87171" stroke-width="3" stroke-linejoin="round" marker-end="url(#mf87171)"/>
+<path d="M 365.0 1436.7 L 365.0 1484.7" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" marker-end="url(#m94a3b8)"/>
+<text x="40.0" y="66.0" font-family="DejaVu Sans" font-size="40" font-weight="700" fill="#e5e7eb" text-anchor="start">Adding a server</text>
+<text x="40.0" y="104.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">Test first, then save. Secrets are encrypted before they reach the database, and the host</text>
+<text x="40.0" y="134.0" font-family="DejaVu Sans" font-size="22" font-weight="400" fill="#9ca3af" text-anchor="start">key is pinned on the first real connection.</text>
+<rect x="90" y="205" width="550" height="169.55" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+<text x="365.0" y="252.2" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bfdbfe" text-anchor="middle">+ Add server form</text>
+<text x="365.0" y="289.6" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">name · host · port · user · tags</text>
+<text x="365.0" y="317.9" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">password OR private key (+ passphrase)</text>
+<text x="365.0" y="346.3" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">optional sudo password</text>
+<circle cx="90" cy="205" r="20" fill="#60a5fa" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="213.0" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">1</text>
+<rect x="90" y="424.55" width="550" height="112.85" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="471.8" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">Test connection</text>
+<text x="365.0" y="509.1" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">POST /api/servers/test · input validated</text>
+<circle cx="90" cy="424.55" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="432.6" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">2</text>
+<rect x="90" y="587.4" width="550" height="141.2" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="634.6" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">SSH connect (10 s timeout)</text>
+<text x="365.0" y="672.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">shows hostname, kernel, SHA-256 host-key</text>
+<text x="365.0" y="700.3" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">fingerprint, systemd / docker / sudo</text>
+<circle cx="90" cy="587.4" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="595.4" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">3</text>
+<rect x="710" y="587.4" width="330" height="141.2" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="636.0" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">Failed?</text>
+<text x="875.0" y="672.2" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">fix host, key or firewall and</text>
+<text x="875.0" y="699.2" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">test again</text>
+<rect x="90" y="778.5999999999999" width="550" height="112.85" rx="14" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+<text x="365.0" y="825.8" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bfdbfe" text-anchor="middle">Add server</text>
+<text x="365.0" y="863.1" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">POST /api/servers · audit server.create</text>
+<circle cx="90" cy="778.5999999999999" r="20" fill="#60a5fa" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="786.6" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">4</text>
+<rect x="90" y="941.4499999999999" width="550" height="141.2" rx="14" fill="#2e1065" stroke="#c084fc" stroke-width="2"/>
+<text x="365.0" y="988.7" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#e9d5ff" text-anchor="middle">Encrypt credentials</text>
+<text x="365.0" y="1026.0" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">AES-256-GCM, random IV + AAD</text>
+<text x="365.0" y="1054.3" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">key: ~/.config/serverpanel/secret.key</text>
+<circle cx="90" cy="941.4499999999999" r="20" fill="#c084fc" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="949.4" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">5</text>
+<rect x="90" y="1132.6499999999999" width="550" height="141.2" rx="14" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+<text x="365.0" y="1179.9" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#99f6e4" text-anchor="middle">Saved in data/panel.db</text>
+<text x="365.0" y="1217.2" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">ciphertext only · the API returns just</text>
+<text x="365.0" y="1245.5" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">hasPassword / hasKey</text>
+<circle cx="90" cy="1132.6499999999999" r="20" fill="#2dd4bf" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1140.6" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">6</text>
+<rect x="90" y="1323.85" width="550" height="112.85" rx="14" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+<text x="365.0" y="1371.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#c7d2fe" text-anchor="middle">First pooled connection</text>
+<text x="365.0" y="1408.4" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">pins the host-key fingerprint (trust on first use)</text>
+<circle cx="90" cy="1323.85" r="20" fill="#818cf8" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1331.8" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">7</text>
+<rect x="710" y="1323.85" width="330" height="138.5" rx="14" fill="#3f0d0d" stroke="#f87171" stroke-width="2"/>
+<text x="875.0" y="1371.1" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#fecaca" text-anchor="middle">Key changes later?</text>
+<text x="875.0" y="1407.3" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">connection refused (MITM</text>
+<text x="875.0" y="1434.3" font-family="DejaVu Sans" font-size="20" font-weight="400" fill="#e5e7eb" text-anchor="middle">guard) · reset the pin in Edit</text>
+<rect x="90" y="1486.6999999999998" width="550" height="112.85" rx="14" fill="#052e16" stroke="#4ade80" stroke-width="2"/>
+<text x="365.0" y="1533.9" font-family="DejaVu Sans" font-size="26" font-weight="700" fill="#bbf7d0" text-anchor="middle">Polling starts</text>
+<text x="365.0" y="1571.2" font-family="DejaVu Sans" font-size="21" font-weight="400" fill="#e5e7eb" text-anchor="middle">pollNow(), then every 5 s · card turns green</text>
+<circle cx="90" cy="1486.6999999999998" r="20" fill="#4ade80" stroke="#0b1220" stroke-width="3"/>
+<text x="90.0" y="1494.7" font-family="DejaVu Sans" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">8</text></svg>
