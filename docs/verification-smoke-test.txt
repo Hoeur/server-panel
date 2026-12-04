@@ -1,0 +1,47 @@
+PASS  first-run setup
+PASS  unauthenticated /servers is 401
+PASS  POST without X-Requested-With rejected (CSRF)
+PASS  form-encoded POST rejected
+PASS  login
+PASS  test connection (unsaved)  — 36929aa8717f Linux 7.0.14-linuxkit x86_64 sudo=ok systemd=false
+PASS  create server
+PASS  no secrets returned
+PASS  test connection with password auth
+PASS  test connection (saved)  — fp=SHA256:ftbiy1HdOLcFcCqY85m7boAoaJGtDSOWQV+5+FTrgQs
+PASS  metrics: online
+PASS  metrics: numbers  — cpu=0.1% mem=16.7% disk=0.4% load=0 up=49521s rx=290B/s
+PASS  metrics: history rows stored  — 2 rows
+PASS  dashboard list shows server online
+PASS  terminal echoes command
+PASS  terminal resize applied (stty size = 40 120)
+PASS  terminal rejects cross-origin WS
+PASS  SFTP list /etc  — 88 entries
+PASS  SFTP read /etc/hostname
+PASS  SFTP write new file
+PASS  SFTP overwrite creates .bak.<ts>  — /home/tester/sp-test-1796364330708.conf.bak.20261204130530
+PASS  SFTP read back
+PASS  backup contains old content
+PASS  upload
+PASS  download
+PASS  delete
+PASS  relative path rejected
+PASS  sudo write to root-owned /etc/nginx/nginx.conf (+backup)  — /etc/nginx/nginx.conf.bak.20261204130530
+PASS  sudo read of /root/secret.txt
+PASS  logs: tail root-only /var/log/test.log via sudo
+PASS  services endpoint responds  — unavailable: systemd is not running on this server (e.g. a container or a non-systemd init). Service management is unavailable.
+PASS  service action handled gracefully w/o systemd  — systemd is not running on this server (e.g. a container or a non-systemd init). Service management is unavailable.
+PASS  invalid unit name rejected
+PASS  processes list  — 11 procs, top=sshd
+PASS  found test process to kill
+PASS  kill process
+PASS  kill PID 1 refused
+PASS  docker endpoint responds  — Docker CLI not found on this server.
+PASS  log file list  — 8 files, journal=false
+PASS  update server keeping stored secrets
+PASS  RAM alert raised with 1% threshold
+PASS  RAM alert resolved after threshold restored
+PASS  audit log records actions  — server.update,process.kill,terminal.close,terminal.open,service.restart,logs.view,file.read,file.write,file.delete,file.download,file.upload,server.test,server.create,auth.login,setup.admin_created
+PASS  audit has no secrets
+
+Server id 1 left in place for screenshots.
+ALL PASSED
