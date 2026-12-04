@@ -144,9 +144,12 @@ async function handleTerminal(ws, req, sess, srv, url) {
   stream.stderr?.on('data', (d) => { if (ws.readyState === 1) ws.send(d); });
   stream.on('close', () => { if (ws.readyState === 1) ws.close(1000, 'shell closed'); });
   for (const [msg, isBinary] of pending.splice(0)) onMessage(msg, isBinary);
-  if (ws.readyState !== 1) { stream.end(); return; }
+  // end() only sends EOF, which a pty shell ignores — close() tears the channel down so the remote
+  // shell gets SIGHUP and the pooled connection does not run into sshd's MaxSessions limit.
+  const closeShell = () => { try { stream.end(); stream.close(); } catch {} };
+  if (ws.readyState !== 1) { closeShell(); return; }
   ws.on('close', () => {
-    stream.end();
+    closeShell();
     audit({ user, ip, server: srv, action: 'terminal.close', detail: `duration ${Math.round((Date.now() - opened) / 1000)}s` });
   });
   // Ping to keep proxies happy / detect dead clients.
