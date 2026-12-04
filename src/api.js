@@ -14,6 +14,7 @@ import { sendTelegram, securityAlert, SECURITY_CATEGORIES, securityAlertEnabled 
 import { requestContext } from './context.js';
 import { getServer } from './servers.js';
 import QRCode from 'qrcode';
+import { registerNginxRoutes } from './nginx.js';
 import {
   HttpError, q, validUnit, validPid, validSignal, validPath, validFileName, validContainer, clampInt, joinPath, timestampSuffix,
 } from './util.js';
@@ -603,6 +604,9 @@ api.get('/servers/:id/logs/tail', async (req, res) => {
   if (req.query.quiet !== '1') log(req, 'logs.view', s, what);
   res.json({ text: r.stdout, usedSudo: !!r.usedSudo });
 });
+
+// ---------- nginx (see src/nginx.js) ----------
+registerNginxRoutes(api, { log, audited });
 
 // ---------- alerts / audit / settings ----------
 api.get('/alerts', (req, res) => {

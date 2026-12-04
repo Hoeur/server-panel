@@ -330,6 +330,15 @@ async function pageServer(id, tab) {
   const dot = h('span', { class: `dot ${s.status}` });
   const badges = h('span', {}, statusBadges(s));
   const testBtn = h('button', { onclick: () => withBusy(testBtn, async () => { const r = await POST(`/servers/${s.id}/test`); toast(`Connected in ${r.latencyMs} ms — ${r.uname}`, 'ok'); }) }, '⚡ Test');
+  const tabLink = ([k, label]) => h('a', { href: `#/server/${s.id}/${k}`, class: k === tab ? 'active' : '' }, label);
+  const tabsNav = h('nav', { class: 'tabs' }, TABS.map(tabLink));
+  let nginxShown = false;
+  const showNginxTab = () => {
+    if (nginxShown) return; nginxShown = true;
+    const logs = [...tabsNav.children].find((a) => a.getAttribute('href').endsWith('/logs'));
+    tabsNav.insertBefore(tabLink(['nginx', 'Nginx']), logs || null);
+  };
+  if (tab === 'nginx') showNginxTab();
   layout([
     h('div', { class: 'detail-head' }, h('a', { href: '#/', class: 'muted' }, '← Servers'), dot, h('h1', {}, s.name),
       h('span', { class: 'muted mono small' }, `${s.username}@${s.host}:${s.port}`), s.tags.map((t) => h('span', { class: 'tag' }, t)), badges,
@@ -338,13 +347,15 @@ async function pageServer(id, tab) {
         if (!confirm(`Delete server "${s.name}"? Its stored credentials, metrics and alerts will be removed.`)) return;
         try { await api('DELETE', `/servers/${s.id}`); toast('Server deleted', 'ok'); location.hash = '#/'; } catch (e) { toast(e.message, 'bad'); }
       } }, 'Delete')),
-    h('nav', { class: 'tabs' }, TABS.map(([k, label]) => h('a', { href: `#/server/${s.id}/${k}`, class: k === tab ? 'active' : '' }, label))),
+    tabsNav,
     content]);
+  // The Nginx tab only appears when the server has nginx (always shown if opened directly).
+  GET(`/servers/${s.id}/nginx/detect`).then((r) => { if (r.available) showNginxTab(); }).catch(() => {});
   const refreshHead = async () => {
     try { const x = await GET(`/servers/${id}`); dot.className = `dot ${x.status}`; badges.replaceChildren(...statusBadges(x)); } catch {}
   };
   const t = setInterval(refreshHead, 10000); onLeave(() => clearInterval(t));
-  const fn = { monitoring: tabMonitoring, terminal: tabTerminal, services: tabServices, processes: tabProcesses, files: tabFiles, docker: tabDocker, logs: tabLogs }[tab] || tabMonitoring;
+  const fn = { monitoring: tabMonitoring, terminal: tabTerminal, services: tabServices, processes: tabProcesses, files: tabFiles, docker: tabDocker, nginx: tabNginx, logs: tabLogs }[tab] || tabMonitoring;
   fn(s, content);
 }
 
@@ -639,6 +650,263 @@ function tabDocker(s, el) {
   };
   el.replaceChildren(h('div', { class: 'row', style: { marginBottom: '12px' } }, h('h2', { style: { margin: 0 } }, 'Docker containers'), h('span', { class: 'spacer' }), h('button', { onclick: load }, '↻')), body);
   load();
+}
+
+// --- nginx ---
+function tabNginx(s, el) {
+  const N = `/servers/${s.id}/nginx`;
+  const statusBox = h('div', { class: 'panel' }, h('span', { class: 'muted' }, 'Loading…'));
+  const sitesBox = h('div', {}, h('span', { class: 'muted' }, 'Loading sites…'));
+  const view = h('div', {});
+  let info = null;
+  const outPre = (text, kind = '') => h('pre', { class: `log ngx-out ${kind}` }, text);
+
+  const loadStatus = async () => {
+    try {
+      info = await GET(N);
+      if (!info.available) { el.replaceChildren(unavailable(info.message)); return false; }
+      const svc = info.systemdUnit ? `systemd: ${info.active || 'unknown'}` : `no systemd — ${info.running ? 'running' : 'stopped'}${info.initd ? ' (init.d)' : ''}`;
+      const testOut = outPre(info.test.output, info.test.ok ? 'ok' : 'bad');
+      testOut.classList.toggle('hidden', info.test.ok);
+      const testBadge = h('span', { class: `badge ${info.test.ok ? 'ok' : 'bad'} clickable`, title: 'Show nginx -t output', onclick: () => testOut.classList.toggle('hidden') }, info.test.ok ? 'nginx -t OK' : 'nginx -t FAILED');
+      const act = (label, path, { danger = false, confirmMsg = null } = {}) => {
+        const b = h('button', { class: danger ? 'danger' : '', onclick: () => withBusy(b, async () => {
+          if (confirmMsg && !confirm(confirmMsg)) return;
+          const r = await POST(`${N}/${path}`);
+          if (path === 'test') {
+            testOut.textContent = r.output; testOut.className = `log ngx-out ${r.ok ? 'ok' : 'bad'}`;
+            testBadge.className = `badge ${r.ok ? 'ok' : 'bad'} clickable`; testBadge.textContent = r.ok ? 'nginx -t OK' : 'nginx -t FAILED';
+            toast(r.ok ? 'nginx -t: configuration OK' : 'nginx -t FAILED — see output', r.ok ? 'ok' : 'bad');
+          } else { toast(`${label}: OK (${r.how})`, 'ok'); loadStatus(); }
+        }) }, label);
+        return b;
+      };
+      statusBox.replaceChildren(
+        h('div', { class: 'row', style: { marginBottom: '10px' } },
+          h('h3', { style: { margin: 0 } }, 'Status'), testBadge,
+          h('span', { class: `badge ${info.running ? 'ok' : 'bad'}` }, info.running ? 'running' : 'stopped'),
+          h('span', { class: 'spacer' }),
+          act('Test config', 'test'),
+          act('Reload', 'reload', { confirmMsg: 'Reload nginx? (nginx -t runs first; reload is refused if it fails)' }),
+          act('Restart', 'restart', { danger: true, confirmMsg: 'Restart nginx? Open connections will be dropped. (nginx -t runs first)' })),
+        h('dl', { class: 'kv' },
+          h('dt', {}, 'Version'), h('dd', {}, info.version || '—'),
+          h('dt', {}, 'Service'), h('dd', {}, svc),
+          h('dt', {}, 'Config'), h('dd', {}, info.confPath),
+          h('dt', {}, 'Layout'), h('dd', {}, info.layout === 'debian' ? `${info.sitesAvailable} → ${info.sitesEnabled}` : `${info.confD}/*.conf (disabled: *.conf.disabled)`),
+          h('dt', {}, 'SSL'), h('dd', {}, info.certbot ? 'certbot available' : 'certbot not installed')),
+        testOut);
+      return true;
+    } catch (e) { statusBox.replaceChildren(h('div', { class: 'error' }, e.message)); return false; }
+  };
+
+  const loadSites = async () => {
+    try {
+      const r = await GET(`${N}/sites`);
+      const rows = r.sites.map((x) => {
+        const toggle = h('button', { class: `sm ${x.enabled ? 'danger' : ''}`, disabled: !x.toggle, title: x.toggle ? '' : 'Cannot be toggled from the panel', onclick: () => withBusy(toggle, async () => {
+          const a = x.enabled ? 'disable' : 'enable';
+          if (!confirm(`${a} site "${x.name}"? nginx -t runs and nginx is reloaded; the change is rolled back if the test fails.`)) return;
+          const res = await POST(`${N}/sites/${enc(x.name)}/${a}`);
+          toast(`${x.name}: ${a}d (${res.how})`, 'ok'); loadSites();
+        }) }, x.enabled ? 'Disable' : 'Enable');
+        const del = h('button', { class: 'sm danger', disabled: !x.managed, onclick: () => withBusy(del, async () => {
+          if (!confirm(`Delete site "${x.name}" (${x.path})?\nA backup copy (.bak.<timestamp>) is kept on the server. nginx -t runs afterwards and the deletion is rolled back if it fails.`)) return;
+          const res = await POST(`${N}/sites/${enc(x.name)}/delete`);
+          toast(`Deleted ${x.name}. Backup: ${res.backup}`, 'ok'); loadSites();
+        }) }, 'Delete');
+        return h('tr', {},
+          h('td', { class: 'mono' }, x.name, x.kind === 'enabled-only' ? h('span', { class: 'badge muted', style: { marginLeft: '6px' } }, 'sites-enabled only') : null),
+          h('td', {}, h('span', { class: `badge ${x.enabled ? 'ok' : 'muted'}` }, x.enabled ? 'enabled' : 'disabled')),
+          h('td', { class: 'mono small ngx-names', style: { maxWidth: '280px' } }, x.serverNames.join(' ') || '—'),
+          h('td', { class: 'mono small' }, x.listen.join(', ') || '—', x.ssl ? h('span', { class: 'badge ok', style: { marginLeft: '6px' } }, 'TLS') : null),
+          h('td', { class: 'actions' },
+            h('button', { class: 'sm', disabled: !x.managed, onclick: () => openEditor(x.name) }, 'Edit'),
+            toggle,
+            h('button', { class: 'sm', disabled: !x.managed, onclick: () => sslModal(x) }, '🔒 SSL'),
+            del));
+      });
+      sitesBox.replaceChildren(...[
+        rows.length ? h('div', { class: 'table-wrap' }, h('table', {},
+          h('thead', {}, h('tr', {}, ['Site', 'State', 'server_name', 'Listen', ''].map((t) => h('th', {}, t)))),
+          h('tbody', {}, rows))) : h('div', { class: 'empty panel' }, 'No sites yet.'),
+        r.brokenLinks.length ? h('div', { class: 'notice small', style: { marginTop: '8px' } }, `Dangling symlinks in sites-enabled: ${r.brokenLinks.join(', ')}`) : null].filter(Boolean));
+    } catch (e) { sitesBox.replaceChildren(h('div', { class: 'error' }, e.message)); }
+  };
+
+  const showMain = () => {
+    view.replaceChildren(statusBox,
+      h('div', { class: 'row', style: { margin: '16px 0 10px' } }, h('h3', { style: { margin: 0 } }, 'Sites'), h('span', { class: 'spacer' }),
+        h('button', { class: 'primary', onclick: () => wizard() }, '＋ New site'),
+        h('button', { onclick: () => openEditor('@main') }, 'Edit nginx.conf'),
+        h('button', { onclick: () => logsModal() }, 'Logs')),
+      sitesBox);
+  };
+
+  // --- editor (site file or nginx.conf): save = backup + write + nginx -t; auto-rollback on failure ---
+  const openEditor = async (name) => {
+    let r;
+    try { r = await GET(`${N}/file?name=${enc(name)}`); } catch (e) { toast(e.message, 'bad'); return; }
+    const ta = h('textarea', { class: 'code editor ngx-editor', spellcheck: 'false', value: r.content });
+    const result = h('div', {});
+    const reload = h('input', { type: 'checkbox', checked: true });
+    let dirty = false;
+    const info2 = h('span', { class: 'muted small' }, r.enabled ? '' : '(site disabled — nginx -t does not cover it)');
+    ta.addEventListener('input', () => { dirty = true; info2.textContent = 'modified'; });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') { e.preventDefault(); const { selectionStart: a, selectionEnd: b } = ta; ta.setRangeText('    ', a, b, 'end'); dirty = true; }
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save.click(); }
+    });
+    const save = h('button', { class: 'primary', onclick: () => withBusy(save, async () => {
+      if (!confirm(`Save ${r.path}?\nA backup (.bak.<timestamp>) is made first, then nginx -t runs. If the test fails the backup is restored automatically.`)) return;
+      result.replaceChildren(h('span', { class: 'muted' }, 'Saving and testing…'));
+      try {
+        const w = await POST(`${N}/file`, { name, content: ta.value, reload: reload.checked });
+        dirty = false; info2.textContent = 'saved';
+        result.replaceChildren(h('div', { class: 'row small', style: { margin: '8px 0 4px' } }, h('span', { class: 'badge ok' }, 'saved'), `backup: ${w.backup}`, h('span', { class: 'muted' }, `· ${w.how}`)), outPre(w.test.output, 'ok'));
+        toast(`Saved — nginx -t OK — ${w.how}`, 'ok');
+      } catch (e) {
+        result.replaceChildren(h('div', { class: 'row small', style: { margin: '8px 0 4px' } }, h('span', { class: 'badge bad' }, 'not saved — rolled back')), outPre(e.message, 'bad'));
+        throw e;
+      }
+    }) }, '💾 Save & test');
+    const back = h('button', { onclick: () => { if (dirty && !confirm('Discard unsaved changes?')) return; showMain(); loadStatus(); loadSites(); } }, '← Back');
+    view.replaceChildren(
+      h('div', { class: 'row', style: { marginBottom: '8px' } }, back, h('span', { class: 'mono' }, r.path), info2, h('span', { class: 'spacer' }),
+        h('label', { class: 'row', style: { margin: 0 } }, reload, 'reload after successful test'), save),
+      ta, result);
+    ta.focus();
+  };
+
+  // --- new site wizard ---
+  const wizard = () => {
+    const f = {
+      template: h('select', {}, h('option', { value: 'proxy' }, 'Reverse proxy'), h('option', { value: 'static' }, 'Static site')),
+      serverName: h('input', { placeholder: 'example.com www.example.com', autocomplete: 'off' }),
+      name: h('input', { placeholder: '(default: first domain)', autocomplete: 'off' }),
+      listen: h('input', { type: 'number', value: 80, min: 1, max: 65535 }),
+      ipv6: h('input', { type: 'checkbox', checked: true }),
+      upstream: h('input', { placeholder: '127.0.0.1:3000', autocomplete: 'off' }),
+      upstreamScheme: h('select', {}, h('option', { value: 'http' }, 'http'), h('option', { value: 'https' }, 'https')),
+      websocket: h('input', { type: 'checkbox' }),
+      maxBodySize: h('input', { value: '10m' }),
+      root: h('input', { placeholder: '/var/www/example' }),
+      index: h('input', { value: 'index.html index.htm' }),
+      spa: h('input', { type: 'checkbox' }),
+    };
+    const fld = (label, input) => h('div', { class: 'field' }, h('label', {}, label), input);
+    const chk = (input, label) => h('label', { class: 'row', style: { margin: '0 0 12px', color: 'var(--text)', fontSize: '13px' } }, input, label);
+    const proxyBox = h('div', {},
+      h('div', { class: 'grid2' }, fld('Upstream (host:port)', f.upstream), fld('Upstream scheme', f.upstreamScheme)),
+      h('div', { class: 'grid2' }, fld('client_max_body_size', f.maxBodySize), h('div', { style: { paddingTop: '22px' } }, chk(f.websocket, 'WebSocket support (Upgrade headers)'))));
+    const staticBox = h('div', {},
+      h('div', { class: 'grid2' }, fld('Document root', f.root), fld('Index files', f.index)),
+      chk(f.spa, 'SPA fallback (try_files … /index.html)'));
+    const preview = h('pre', { class: 'log ngx-out hidden' });
+    const err = h('div', { class: 'error' });
+    const target = h('div', { class: 'muted small mono' });
+    const body = () => ({
+      template: f.template.value, serverName: f.serverName.value, name: f.name.value.trim(), listen: f.listen.value, ipv6: f.ipv6.checked,
+      upstream: f.upstream.value, upstreamScheme: f.upstreamScheme.value, websocket: f.websocket.checked, maxBodySize: f.maxBodySize.value,
+      root: f.root.value, index: f.index.value, spa: f.spa.checked,
+    });
+    let previewed = null;
+    const sync = () => {
+      proxyBox.classList.toggle('hidden', f.template.value !== 'proxy');
+      staticBox.classList.toggle('hidden', f.template.value !== 'static');
+      previewed = null; create.disabled = true; preview.classList.add('hidden'); target.textContent = '';
+    };
+    const previewBtn = h('button', { onclick: () => withBusy(previewBtn, async () => {
+      err.textContent = '';
+      try {
+        const b = body();
+        const r = await POST(`${N}/preview`, b);
+        preview.textContent = r.config; preview.classList.remove('hidden');
+        target.textContent = `→ ${r.path}${r.exists ? '  (EXISTS — choose another name)' : ''}`;
+        previewed = JSON.stringify(b); create.disabled = r.exists;
+      } catch (e) { err.textContent = e.message; preview.classList.add('hidden'); create.disabled = true; }
+    }) }, '👁 Preview');
+    const create = h('button', { class: 'primary', disabled: true, onclick: () => withBusy(create, async () => {
+      const b = body();
+      if (JSON.stringify(b) !== previewed) { err.textContent = 'Inputs changed — preview again.'; return; }
+      err.textContent = '';
+      try {
+        const r = await POST(`${N}/sites`, b);
+        close(); toast(`Site ${r.name} created, enabled and ${r.reloaded ? 'reloaded' : 'tested'} (${r.how})`, 'ok'); loadSites();
+      } catch (e) { err.textContent = e.message; throw e; }
+    }) }, 'Create & enable');
+    for (const inp of Object.values(f)) { inp.addEventListener('input', sync); inp.addEventListener('change', sync); }
+    const close = modal('New nginx site', h('div', { class: 'ngx-wizard' },
+      h('div', { class: 'grid2' }, fld('Template', f.template), fld('Site / file name', f.name)),
+      h('div', { class: 'grid2' }, fld('server_name (space separated)', f.serverName), fld('Listen port', f.listen)),
+      chk(f.ipv6, 'Also listen on IPv6 ([::])'),
+      proxyBox, staticBox,
+      h('p', { class: 'muted small' }, 'Inputs are validated strictly on the server. Creating writes the file, enables it, runs nginx -t and reloads; everything is rolled back if the test fails.'),
+      h('div', { class: 'row' }, previewBtn, create, target), err, preview), []);
+    sync();
+    f.serverName.focus();
+  };
+
+  // --- SSL via certbot ---
+  const sslModal = (site) => {
+    if (!info?.certbot) {
+      modal(`SSL for ${site.name}`, h('div', { class: 'notice' }, 'certbot is not installed on this server. Install it (e.g. ', h('span', { class: 'mono' }, 'apt install certbot python3-certbot-nginx'), ') and reload this tab.'));
+      return;
+    }
+    const domains = site.serverNames.filter((d) => d !== '_' && !d.startsWith('*.') && !/^\d+\.\d+\.\d+\.\d+$/.test(d) && d !== 'localhost');
+    const boxes = domains.map((d) => [d, h('input', { type: 'checkbox', checked: true })]);
+    const email = h('input', { type: 'email', placeholder: 'you@example.com (Let\'s Encrypt account / expiry notices)', autocomplete: 'email' });
+    const out = h('pre', { class: 'log ngx-out hidden' });
+    const run = h('button', { class: 'primary', disabled: !domains.length, onclick: () => withBusy(run, async () => {
+      const sel = boxes.filter(([, b]) => b.checked).map(([d]) => d);
+      if (!sel.length) throw new Error('Select at least one domain');
+      if (!confirm(`Run certbot --nginx for ${sel.join(', ')}?\nThe domains must already resolve to this server and port 80 must be reachable from the internet.`)) return;
+      out.classList.remove('hidden'); out.className = 'log ngx-out'; out.textContent = 'Running certbot (this can take a minute)…';
+      try {
+        const r = await POST(`${N}/certbot`, { site: site.name, domains: sel, email: email.value.trim() });
+        out.textContent = r.output; out.className = `log ngx-out ${r.ok ? 'ok' : 'bad'}`;
+        toast(r.ok ? 'Certificate installed' : `certbot failed (exit ${r.code})`, r.ok ? 'ok' : 'bad');
+        if (r.ok) loadSites();
+      } catch (e) { out.textContent = e.message; out.className = 'log ngx-out bad'; }
+    }) }, 'Run certbot');
+    modal(`SSL for ${site.name}`, h('div', {},
+      domains.length ? h('div', { class: 'field' }, h('label', {}, 'Domains'), h('div', { class: 'checks' }, boxes.map(([d, b]) => h('label', { class: 'row small', style: { color: 'var(--text)' } }, b, d))))
+        : h('div', { class: 'notice' }, 'This site has no certifiable server_name (catch-all, wildcard or IP only).'),
+      h('div', { class: 'field' }, h('label', {}, 'E-mail'), email),
+      h('p', { class: 'muted small mono' }, 'certbot --nginx -d … --non-interactive --agree-tos -m <email> --redirect'),
+      h('div', { class: 'row' }, run), out));
+  };
+
+  // --- logs (same endpoint as the Logs tab) ---
+  const logsModal = () => {
+    const files = info?.logs || [];
+    if (!files.length) { toast('No nginx log files found under /var/log/nginx', 'bad'); return; }
+    const sel = h('select', { style: { width: 'auto', maxWidth: '100%' } }, files.map((f) => h('option', { value: f }, f)));
+    sel.value = files.find((f) => /\/error\.log$/.test(f)) || files[0];
+    const lines = h('select', { style: { width: 'auto' } }, [100, 200, 500, 1000].map((n) => h('option', { value: n }, `${n} lines`)));
+    lines.value = '200';
+    const follow = h('input', { type: 'checkbox' });
+    const pre = h('pre', { class: 'log' }, 'Loading…');
+    const load = async (quiet = false) => {
+      try {
+        const r = await GET(`/servers/${s.id}/logs/tail?file=${enc(sel.value)}&lines=${lines.value}${quiet ? '&quiet=1' : ''}`);
+        const atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+        pre.textContent = r.text || '(empty)';
+        if (atBottom || !quiet) pre.scrollTop = pre.scrollHeight;
+      } catch (e) { pre.textContent = e.message; }
+    };
+    sel.onchange = () => load(); lines.onchange = () => load();
+    const t = setInterval(() => { if (follow.checked && document.body.contains(pre)) load(true); else if (!document.body.contains(pre)) clearInterval(t); }, 3000);
+    onLeave(() => clearInterval(t));
+    modal('Nginx logs', h('div', {}, h('div', { class: 'row', style: { marginBottom: '8px' } }, sel, lines, h('label', { class: 'row', style: { margin: 0 } }, follow, 'follow (3 s)')), pre),
+      [h('button', { class: 'sm', onclick: () => load() }, '↻ Refresh')]);
+    load();
+  };
+
+  el.replaceChildren(h('div', { class: 'row', style: { marginBottom: '12px' } }, h('h2', { style: { margin: 0 } }, 'Nginx'), h('span', { class: 'spacer' }),
+    h('button', { onclick: async () => { showMain(); if (await loadStatus()) loadSites(); } }, '↻')), view);
+  showMain();
+  loadStatus().then((ok) => { if (ok) loadSites(); });
 }
 
 // --- logs ---

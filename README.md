@@ -10,6 +10,8 @@ You don't install an agent on the servers. The panel connects over SSH and reads
 | ![Monitoring](docs/screenshot-server-monitoring.png) | ![Terminal](docs/screenshot-server-terminal.png) |
 | **Files / config editor** | **Mobile** |
 | ![Files](docs/screenshot-server-files.png) | ![Mobile](docs/screenshot-mobile-dashboard.png) |
+| **Nginx** | **Nginx: new site wizard** |
+| ![Nginx](docs/screenshot-server-nginx.png) | ![Nginx wizard](docs/screenshot-server-nginx-wizard.png) |
 
 ## Features (MVP)
 
@@ -27,10 +29,19 @@ You don't install an agent on the servers. The panel connects over SSH and reads
   - **Processes:** top processes by CPU or memory, with kill (SIGTERM/SIGKILL) behind a confirm dialog.
   - **Files:** an SFTP browser. You can navigate, view and edit text files, and every save makes an automatic `<file>.bak.<YYYYMMDDHHMMSS>` backup first. Upload, download, new file/folder, and delete with confirmation are also there.
   - **Docker:** containers list, start/stop/restart and logs. This only appears when the server has a `docker` CLI.
+  - **Nginx:** this tab only appears when the server has `nginx` (it is found in `/usr/sbin` even when that isn't on the SSH user's PATH).
+    - **Status** shows the version, the service state (systemd, or "no systemd" with init.d / plain `nginx` fallbacks) and the live `nginx -t` result. Buttons: *Test config*, *Reload* and *Restart*. Reload and restart always run `nginx -t` first and refuse if it fails.
+    - **Sites** detects the layout: Debian `sites-available` + `sites-enabled` symlinks, otherwise `conf.d/*.conf`. Each site shows enabled/disabled, `server_name`s and listen ports. Enabling or disabling a site (symlink, or `.conf` ↔ `.conf.disabled`) runs `nginx -t` and reloads; if the test fails, the change is rolled back.
+    - **Edit** a site file or `nginx.conf` in the panel. Saving makes a `.bak.<YYYYMMDDHHMMSS>` backup, writes the file and runs `nginx -t`. If the test fails, the backup is restored automatically and the error output is shown. If it passes, nginx is reloaded (optional).
+    - **New site wizard** with *Reverse proxy* (server_name, listen port, upstream `host:port`, http/https, WebSocket toggle, `client_max_body_size`) and *Static site* (server_name, root, index, SPA fallback) templates. Every input is validated strictly on the server (domain names, ports, paths; no `;`, braces, quotes, whitespace or newlines). You preview the generated config before creating it. Creating writes, enables, tests and reloads, and rolls everything back on failure.
+    - **Delete** a site behind a confirm dialog. A backup is kept, and the delete is rolled back if `nginx -t` fails afterwards.
+    - **Logs** tails `/var/log/nginx/*.log` (including per-site logs written by the templates) through the same endpoint as the Logs tab, with follow mode.
+    - **SSL:** if `certbot` is installed, runs `certbot --nginx -d <domains> --non-interactive --agree-tos -m <email> --redirect` for the site's domains and shows its output. If certbot is missing, the tab says so.
+    - Mutating actions are serialised per server, run through the usual sudo helpers (sudo password over stdin), shell-quote every argument and are audit-logged (`nginx.*`).
   - **Logs:** tail any file under `/var/log`, or the journal (optionally filtered by unit), with a 3 s follow mode.
 - **Per-server sudo (optional).** The sudo password is stored encrypted and sent over **stdin** with `sudo -S`, never in argv. Privileged actions first try without sudo and retry with sudo on a permission error. Root-owned files are read with `sudo head` and written by staging in `/tmp` and running `sudo cat > target`, which keeps the owner and mode.
 - **Alerts.** Per-server CPU/RAM/disk % thresholds and an offline alert. They appear as badges on the dashboard and detail pages, and start/resolve events are stored. **Telegram** notifications are optional: set a bot token and chat ID in Settings. The token is stored encrypted.
-- **Audit log.** Every action is recorded with who, IP, server, action, detail and ok/failed: logins, server CRUD, tests, terminal open/close, service/process/docker actions, and file read/write/upload/download/delete.
+- **Audit log.** Every action is recorded with who, IP, server, action, detail and ok/failed: logins, server CRUD, tests, terminal open/close, service/process/docker/nginx actions, and file read/write/upload/download/delete.
 
 ## Quick start
 
@@ -117,6 +128,13 @@ ADMIN_PASS=... SSH_HOST=127.0.0.1 SSH_PORT=2222 SSH_USER=tester SSH_PASS=... \
 - security headers
 - sudo alerts, the per-category toggles, and "no secrets in audit/alerts/logs"
 
+`scripts/nginx-test.mjs` exercises the Nginx tab against a running panel and a **disposable** SSH host that has nginx (it changes that host's nginx config). It covers detection and status, the site list, enable/disable, valid edits, invalid edits with auto-rollback (site file and `nginx.conf`), reverse-proxy creation (and checks through the terminal that the site really proxies), static/SPA site creation, refusing reload/restart while `nginx -t` fails, restart, the log tail, certbot (or the "not installed" path), delete with backup, injection attempts in every wizard field, the certbot e-mail/domains and site names, and the audit entries.
+
+```bash
+ADMIN_PASS=... SSH_HOST=127.0.0.1 SSH_PORT=2222 SSH_USER=tester SSH_PASS=... SSH_SUDO_PASS=... [SERVER_ID=1] \
+  node scripts/nginx-test.mjs
+```
+
 With `LIVE_DATA_DIR=./data` it also dry-runs the key migration on a snapshot **copy** of a live data dir.
 
 ```bash
@@ -128,9 +146,10 @@ SSH_HOST=127.0.0.1 SSH_PORT=2222 SSH_USER=tester SSH_PASS=... [SSH_SUDO_PASS=...
 
 ```
 src/index.js      HTTP server, security headers, static files, terminal WebSocket
-src/api.js        REST API (auth, servers, metrics, services, processes, files, docker, logs, alerts, audit, settings)
+src/api.js        REST API (auth, servers, metrics, services, processes, files, docker, nginx, logs, alerts, audit, settings)
 src/ssh.js        SSH connection pool, host-key pinning, exec/sudo, SFTP, shells
 src/monitor.js    agentless metrics poller, history, alert evaluation, Telegram
+src/nginx.js      nginx tab: detection, sites, edit with nginx -t + rollback, templates, certbot
 src/servers.js    server records + encrypted credentials
 src/auth.js       admin account, sessions (idle/absolute), persistent lockout, 2-step login, TOTP + recovery codes
 src/totp.js       RFC 4226/6238 HOTP/TOTP + base32 (node:crypto)
